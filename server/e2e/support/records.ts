@@ -23,6 +23,25 @@ export function seriesPayload(overrides: Record<string, unknown> = {}) {
   return { ...moviePayload(overrides), season: 1, ...overrides }
 }
 
+/** Games have no visibility or recommender; every row belongs to its creator. */
+export function gamePayload(overrides: Record<string, unknown> = {}) {
+  return {
+    extId: '3498',
+    provider: 'rawg',
+    title: 'A Game',
+    poster: null,
+    year: 2013,
+    released: '2013-09-17',
+    genres: ['Action'],
+    platforms: ['PlayStation 5'],
+    rating: null,
+    reason: null,
+    tags: null,
+    extra: {},
+    ...overrides,
+  }
+}
+
 export interface RecordResource {
   name: string
   /** Path below `/api`. */

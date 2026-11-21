@@ -25,6 +25,7 @@ export type UserAppType = WithGlobal<typeof import('./user/user.controller')['us
 export type SearchAppType = WithGlobal<typeof import('./search/search.controller')['searchController']>
 export type MovieAppType = WithGlobal<typeof import('./movie/movie.controller')['movieController']>
 export type SeriesAppType = WithGlobal<typeof import('./series/series.controller')['seriesController']>
+export type GameAppType = WithGlobal<typeof import('./game/game.controller')['gameController']>
 export type PosterAppType = WithGlobal<typeof import('./poster/poster.controller')['posterController']>
 export type AdminAppType = WithGlobal<typeof import('./admin/admin.controller')['adminController']>
 export type OffsiteAppType = WithGlobal<

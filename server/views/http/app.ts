@@ -4,6 +4,7 @@ import { adminController } from './admin'
 import { authController } from './auth'
 import { offsiteController } from './backup-offsite'
 import { errorBody } from './error'
+import { gameController } from './game'
 import { imageController } from './image'
 import { movieController } from './movie'
 import { posterController } from './poster'
@@ -24,6 +25,7 @@ export const app = new Hono<AppEnv>()
   .route('/api/v1/search', searchController)
   .route('/api/v1/movie', movieController)
   .route('/api/v1/series', seriesController)
+  .route('/api/v1/game', gameController)
   .route('/api/v1/poster', posterController)
   .route('/api/v1/admin', adminController)
   .route('/api/v1/backup', offsiteController) // token-guarded, never mounted under /admin
