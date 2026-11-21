@@ -115,7 +115,6 @@ Private-only game library, designed in [`doc/games.md`](doc/games.md).
 - `released` drives the derived Upcoming chip; the repository derives `year` from it. `plays` is a JSON array, and the `played*` columns are its denormalized last play, written only by `appendPlay` / `clearPlays`.
 - `rating` is a 0–10 score seeded on add from RAWG (community score ×2, else Metacritic ÷10, rounded to one decimal) and editable afterwards; the raw provider values stay in `extra`.
 - Game posters use the same local pipeline, orphan sweep and backup localization as movies/series.
-- `/games` and the RAWG search dialog must keep the `Powered by RAWG` link: RAWG's terms require an active attribution link wherever their data appears.
 
 ## Client conventions
 

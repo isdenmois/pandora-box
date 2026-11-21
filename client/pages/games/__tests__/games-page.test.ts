@@ -91,18 +91,4 @@ describe('games page', () => {
     expect(screen.getByTestId('game-game-1').closest('a')).toHaveAttribute('href', '/games/details/game-1')
     expect(screen.getByTestId('add-game')).toHaveAttribute('href', '/games/search')
   })
-
-  it('carries the required RAWG attribution link', async () => {
-    // arrange
-    vi.spyOn(api.games, 'getAll').mockResolvedValue([])
-
-    // act
-    renderPage()
-    await flushPromises()
-
-    // assert
-    const attribution = screen.getByRole('link', { name: 'Powered by RAWG' })
-
-    expect(attribution).toHaveAttribute('href', 'https://rawg.io')
-  })
 })

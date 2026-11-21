@@ -118,10 +118,6 @@ const add = async (item: GameSearchItem) => {
         </button>
       </li>
     </ul>
-
-    <p class="px-4 pb-4 text-s color-secondary">
-      <a class="not-link" href="https://rawg.io" target="_blank" rel="noopener">Powered by RAWG</a>
-    </p>
   </Dialog>
 </template>
 

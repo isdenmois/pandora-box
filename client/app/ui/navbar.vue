@@ -4,7 +4,7 @@ import { Icon, icons } from '@/shared/ui'
 
 <template>
   <nav class="flex navbar z-1">
-    <RouterLink class="nav-link not-link sm:min-w-40 flex flex-col sm:flex-row sm:gap-3" to="/" replace>
+    <RouterLink class="nav-link not-link home sm:min-w-40 flex flex-col sm:flex-row sm:gap-3" to="/" replace>
       <div class="icon">
         <Icon :size="32" :icon="icons.home" />
       </div>
@@ -17,6 +17,8 @@ import { Icon, icons } from '@/shared/ui'
         <Icon :size="40" :icon="icons.plus" />
       </div>
     </RouterLink>
+
+    <div class="nav-link sm:hidden"></div>
 
     <RouterLink class="nav-link not-link flex flex-col sm:flex-row sm:gap-3" to="/games" replace>
       <div class="icon">
@@ -88,7 +90,11 @@ body:not(#mobile) .nav-link.plus {
   bottom: 5rem;
 }
 
-#mobile .navbar .nav-link:not(.plus) {
+#mobile .home {
+  flex: 3;
+}
+
+#mobile .navbar .nav-link:not(.plus, .home) {
   flex: 1;
 }
 </style>

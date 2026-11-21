@@ -90,10 +90,5 @@ onBeforeMount(() => {
       </RouterLink>
     </li>
   </ul>
-
-  <p class="mt-8 px-4 pb-4 sm:pl-10 text-s color-secondary">
-    <a class="not-link" href="https://rawg.io" target="_blank" rel="noopener">Powered by RAWG</a>
-  </p>
-
   <router-view />
 </template>

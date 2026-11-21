@@ -35,13 +35,12 @@ describe('game search dialog', () => {
     vi.clearAllMocks()
   })
 
-  it('renders the RAWG attribution and the manual add link', () => {
+  it('renders the manual add link', () => {
     // act
     renderDialog()
 
     // assert
     expect(screen.getByTestId('dialog-game-search')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Powered by RAWG' })).toHaveAttribute('href', 'https://rawg.io')
     expect(screen.getByRole('link', { name: 'Add manually' })).toHaveAttribute('href', '/games/add/manual')
   })
 
