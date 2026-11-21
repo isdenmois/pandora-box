@@ -17,6 +17,7 @@ const router = createRouter({
       ],
     },
     { path: '/settings', component: () => import('@/pages/settings').then((m) => m.SettingsPage) },
+    { path: '/games', component: () => import('@/pages/games').then((m) => m.GamesPage) },
     {
       path: '/admin',
       beforeEnter: [authGuard],

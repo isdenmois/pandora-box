@@ -18,6 +18,14 @@ import { Icon, icons } from '@/shared/ui'
       </div>
     </RouterLink>
 
+    <RouterLink class="nav-link not-link flex flex-col sm:flex-row sm:gap-3" to="/games" replace>
+      <div class="icon">
+        <Icon :size="32" :icon="icons.game" />
+      </div>
+
+      <div class="mt-1">Games</div>
+    </RouterLink>
+
     <RouterLink class="nav-link not-link flex flex-col sm:flex-row sm:gap-3" to="/settings" replace>
       <div class="icon">
         <Icon :size="32" :icon="icons.settings" />
