@@ -26,16 +26,16 @@ Out (deliberately):
 
 ## 2. Glossary
 
-| Term            | Meaning in this codebase                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Game**        | One row in `game`: a title the session user wants to play, is playing, or has played. Always owned by exactly one user.          |
-| **RAWG game**   | A game whose `provider` is `'rawg'` and whose `extId` is the RAWG numeric id. Created from a search result.                      |
-| **Manual game** | A game whose `provider` is `'manual'` and whose `extId` is `null`. Typed in by the user; never fetched, never deduplicated.      |
-| **Play**        | One finished playthrough: `{ date, rating, comment }`. A game has zero or more. The last appended play is the current one.       |
-| **Rating**      | The 0–10 score in `game.rating`. A RAWG game is seeded on add (community ×2, else Metacritic ÷10) and the user may overwrite it. |
-| **Played**      | `plays.length > 0`. The row also carries `played`/`playedRating`/`playedComment`, a denormalized copy of the last play.          |
-| **Upcoming**    | Derived, never stored: `released` exists and is later than today. Games without a release date are never upcoming.               |
-| **Library**     | The set of games owned by the session user: `WHERE created_by = :userId`.                                                        |
+| Term            | Meaning in this codebase                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Game**        | One row in `game`: a title the session user wants to play, is playing, or has played. Always owned by exactly one user.                       |
+| **RAWG game**   | A game whose `provider` is `'rawg'` and whose `extId` is the RAWG numeric id. Created from a search result.                                   |
+| **Manual game** | A game whose `provider` is `'manual'` and whose `extId` is `null`. Typed in by the user; never fetched, never deduplicated.                   |
+| **Play**        | One finished playthrough: `{ date, rating, comment }`. A game has zero or more. The last appended play is the current one.                    |
+| **Rating**      | The 0–10 score in `game.rating`. A RAWG game is seeded on add (community ×2, else Metacritic ÷10, one decimal) and the user may overwrite it. |
+| **Played**      | `plays.length > 0`. The row also carries `played`/`playedRating`/`playedComment`, a denormalized copy of the last play.                       |
+| **Upcoming**    | Derived, never stored: `released` exists and is later than today. Games without a release date are never upcoming.                            |
+| **Library**     | The set of games owned by the session user: `WHERE created_by = :userId`.                                                                     |
 
 ## 3. Decisions
 
@@ -55,7 +55,7 @@ Out (deliberately):
 | 12  | The games page uses the same 2:3 card as movies                                                            | Consistency with Home; RAWG's 16:9 art is centre-cropped by `object-cover`.                                                                                                                                                                             |
 | 13  | Sort order is rating → year → title                                                                        | Chosen over the Home cycle: the games list is discovery-oriented, so "what would I rate highest, newest first" is the default question.                                                                                                                 |
 | 14  | Upcoming is a chip, not a separate section                                                                 | The game stays in the main list; the chip narrows to unreleased titles. No `scheduled` column and no manual override.                                                                                                                                   |
-| 15  | `rating` is seeded from RAWG on add: community ×2, else Metacritic ÷10                                     | Unplayed games had no sortable score, so rating sorting only reflected played titles. The provider value gives every added game a 0–10 starting point, and the user may still overwrite it.                                                             |
+| 15  | `rating` is seeded from RAWG on add: community ×2, else Metacritic ÷10, rounded to one decimal             | Unplayed games had no sortable score, so rating sorting only reflected played titles. The provider value gives every added game a 0–10 starting point, and the user may still overwrite it. One decimal matches movies/series presentation.             |
 
 ## 4. RAWG API facts (verified against the live API)
 
@@ -97,7 +97,7 @@ export const game = sqliteTable(
     released: text(), // YYYY-MM-DD, drives derived Upcoming
     genres: blob({ mode: 'json' }).$type<string[]>(),
     platforms: blob({ mode: 'json' }).$type<string[]>(),
-    rating: real(), // 0-10; seeded from RAWG on add, editable afterwards
+    rating: real(), // 0-10, one decimal; seeded from RAWG on add, editable afterwards
     reason: text(),
     played: text(), // last play date (denormalized)
     playedRating: integer(), // last play rating (denormalized)
@@ -184,8 +184,8 @@ Create payload from a search result:
 ```
 
 `rating` is seeded on add by `ratingFromRawg`: the RAWG community score (0–5) × 2, falling back to
-Metacritic ÷ 10 when RAWG has no score. Both raw values also stay in `extra` for provenance. The
-user can overwrite the seeded rating in the edit form.
+Metacritic ÷ 10 when RAWG has no score, rounded to one decimal. Both raw values also stay in `extra`
+for provenance. The user can overwrite the seeded rating in the edit form.
 
 ## 7. Provider contract
 
@@ -392,7 +392,7 @@ Client:
 | Test                                                | Proves                                                                                                                                                |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `games-api.test.ts`                                 | URLs, methods, multipart poster call, play payloads                                                                                                   |
-| `pages/games/model/__tests__/rawg-rating.test.ts`   | Community ×2, Metacritic ÷10 fallback, zero treated as absent                                                                                         |
+| `pages/games/model/__tests__/rawg-rating.test.ts`   | Community ×2 rounded to one decimal, Metacritic ÷10 fallback, zero treated as absent                                                                  |
 | `entities/game/model/__tests__/game.test.ts`        | refresh/loading, create appends, `markPlayed` and `clearPlays` take the server row                                                                    |
 | `pages/games/model/__tests__/games-filters.test.ts` | Single-select chips, year/genre derivation, played and upcoming filters, rating → year → title order, chips hide games with no year                   |
 | `pages/games/__tests__/*`                           | Search result click posts once and closes; `409` shows "Already in your library"; manual add payload; edit saves edited genres; played dialog appends |
@@ -432,15 +432,16 @@ Final gate: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run t
 
 ## 15. Decision log
 
-| Action                                                                                                                                                                                                                              | Reason                                                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Read `AGENTS.md`, `server/domain`, `server/views`, `client/entities`, `client/pages/home`, `client/shared`                                                                                                                          | Ground every question in the real pattern instead of inventing one                                        |
-| Fetched the RAWG OpenAPI document at `https://api.rawg.io/docs/?format=openapi`                                                                                                                                                     | The HTML docs are client-rendered; the spec gave the exact `/games` parameters and definitions            |
-| Called `/api/games`, `/api/games/3498` and `/api/genres` with the key from `.env`                                                                                                                                                   | Verified the key works, the response fields, the 19 genres, and that `year` does not exist as a parameter |
-| Asked for privacy model, fields, filter source, selection mode, provider abstraction, poster handling, env strictness, duplicates/backup, navigation, plays shape, date shape, card style, played toggle, edit scope, search paging | Each answer changes the schema, the API or the layer boundary; none was safe to assume                    |
-| Chose a separate `GameProvider` over widening `SearchProvider`                                                                                                                                                                      | Keeps OMDB's closed `'movie' \| 'series'` union honest and gives games one contract                       |
-| Chose no `private` column                                                                                                                                                                                                           | The user asked for a private-only list; removing the flag removes the leak                                |
-| Chose repository-side `year` derivation from `released`                                                                                                                                                                             | Keeps the two date columns from contradicting each other for RAWG games                                   |
-| Chose `502` for RAWG failures                                                                                                                                                                                                       | Matches the existing `upstream()` helper and the offsite backup precedent; `500` conveys nothing          |
-| Seeded `rating` from RAWG on add                                                                                                                                                                                                    | Unplayed games had no sortable score; community ×2 / Metacritic ÷10, and the user can still overwrite it  |
-| Deferred all code                                                                                                                                                                                                                   | The request was for the design record first                                                               |
+| Action                                                                                                                                                                                                                              | Reason                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Read `AGENTS.md`, `server/domain`, `server/views`, `client/entities`, `client/pages/home`, `client/shared`                                                                                                                          | Ground every question in the real pattern instead of inventing one                                              |
+| Fetched the RAWG OpenAPI document at `https://api.rawg.io/docs/?format=openapi`                                                                                                                                                     | The HTML docs are client-rendered; the spec gave the exact `/games` parameters and definitions                  |
+| Called `/api/games`, `/api/games/3498` and `/api/genres` with the key from `.env`                                                                                                                                                   | Verified the key works, the response fields, the 19 genres, and that `year` does not exist as a parameter       |
+| Asked for privacy model, fields, filter source, selection mode, provider abstraction, poster handling, env strictness, duplicates/backup, navigation, plays shape, date shape, card style, played toggle, edit scope, search paging | Each answer changes the schema, the API or the layer boundary; none was safe to assume                          |
+| Chose a separate `GameProvider` over widening `SearchProvider`                                                                                                                                                                      | Keeps OMDB's closed `'movie' \| 'series'` union honest and gives games one contract                             |
+| Chose no `private` column                                                                                                                                                                                                           | The user asked for a private-only list; removing the flag removes the leak                                      |
+| Chose repository-side `year` derivation from `released`                                                                                                                                                                             | Keeps the two date columns from contradicting each other for RAWG games                                         |
+| Chose `502` for RAWG failures                                                                                                                                                                                                       | Matches the existing `upstream()` helper and the offsite backup precedent; `500` conveys nothing                |
+| Seeded `rating` from RAWG on add                                                                                                                                                                                                    | Unplayed games had no sortable score; community ×2 / Metacritic ÷10, rounded to one decimal, user can overwrite |
+| Rounded the seeded rating to one decimal                                                                                                                                                                                            | Matches how movies and series present their ratings                                                             |
+| Deferred all code                                                                                                                                                                                                                   | The request was for the design record first                                                                     |

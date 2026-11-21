@@ -71,7 +71,7 @@ describe('game search dialog', () => {
       released: '2015-05-18',
       genres: ['Action', 'RPG'],
       platforms: ['PC'],
-      rating: 9.32,
+      rating: 9.3,
       reason: null,
       tags: null,
       extra: { rawgRating: 4.66, metacritic: 93, slug: 'the-witcher-3-wild-hunt' },

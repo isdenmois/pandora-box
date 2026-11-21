@@ -85,13 +85,6 @@
       "when": 1795277029376,
       "tag": "0011_perfect_thunderbolts",
       "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "6",
-      "when": 1795279927238,
-      "tag": "0012_backfill_game_rating",
-      "breakpoints": true
     }
   ]
 }

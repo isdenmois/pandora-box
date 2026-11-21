@@ -1,7 +1,7 @@
 import type { GameSearchItem } from '@/shared/api'
 
-/** Two decimals kill binary-float noise without throwing away the provider's precision. */
-const toHundredth = (value: number) => Math.round(value * 100) / 100
+/** Ratings follow the same one-decimal convention as movies and series. */
+const toTenth = (value: number) => Math.round(value * 10) / 10
 
 /**
  * The game `rating` column is 0-10. RAWG's community score is 0-5 and Metacritic is 0-100, so a
@@ -10,11 +10,11 @@ const toHundredth = (value: number) => Math.round(value * 100) / 100
  */
 export function ratingFromRawg({ rating, metacritic }: Pick<GameSearchItem, 'rating' | 'metacritic'>): number | null {
   if (rating !== null && rating > 0) {
-    return toHundredth(rating * 2)
+    return toTenth(rating * 2)
   }
 
   if (metacritic !== null && metacritic > 0) {
-    return toHundredth(metacritic / 10)
+    return toTenth(metacritic / 10)
   }
 
   return null

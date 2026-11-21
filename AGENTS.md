@@ -113,7 +113,7 @@ Private-only game library, designed in [`doc/games.md`](doc/games.md).
 - Search is server-proxied RAWG behind `GameProvider`; `RAWG_IO_API_KEY` is optional and only `GET /api/v1/game/search` answers `503` without it. Selecting a result posts its fields directly, and manual rows carry `extId = null`.
 - `(createdBy, extId)` is unique, so one user cannot add the same RAWG game twice; NULLs stay distinct, so manual duplicates remain possible. A duplicate answers `409`.
 - `released` drives the derived Upcoming chip; the repository derives `year` from it. `plays` is a JSON array, and the `played*` columns are its denormalized last play, written only by `appendPlay` / `clearPlays`.
-- `rating` is a 0–10 score seeded on add from RAWG (community score ×2, else Metacritic ÷10) and editable afterwards; the raw provider values stay in `extra`.
+- `rating` is a 0–10 score seeded on add from RAWG (community score ×2, else Metacritic ÷10, rounded to one decimal) and editable afterwards; the raw provider values stay in `extra`.
 - Game posters use the same local pipeline, orphan sweep and backup localization as movies/series.
 - `/games` and the RAWG search dialog must keep the `Powered by RAWG` link: RAWG's terms require an active attribution link wherever their data appears.
 

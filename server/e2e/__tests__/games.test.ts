@@ -38,14 +38,14 @@ describe('server e2e: game library', () => {
       method: 'POST',
       path: PATH,
       cookie: alice.cookie,
-      body: gamePayload({ createdBy: 'someone-else', rating: 8.92 }),
+      body: gamePayload({ createdBy: 'someone-else', rating: 8.9 }),
     })
 
     // assert
     expect(created.status).toBe(200)
     expect(created.body.createdBy).toBe(alice.id)
     // The client seeds this from RAWG; the route stores it like any other rating.
-    expect(created.body.rating).toBe(8.92)
+    expect(created.body.rating).toBe(8.9)
   })
 
   it('keeps the library per-user and answers 404 on every foreign route', async () => {
