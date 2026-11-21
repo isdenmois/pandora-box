@@ -1,5 +1,6 @@
 export * from './attribution.repository'
 export * from './backup.repository'
+export * from './game.repository'
 export * from './game-catalog'
 export * from './import.repository'
 export * from './movie.repository'
