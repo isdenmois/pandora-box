@@ -31,6 +31,7 @@ describe('game manual add dialog', () => {
     // act
     await user.type(screen.getByPlaceholderText('Title'), 'A board game')
     await user.type(screen.getByPlaceholderText('Year'), '1999')
+    await user.type(screen.getByPlaceholderText('Rating'), '8')
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await flushPromises()
 
@@ -44,7 +45,7 @@ describe('game manual add dialog', () => {
       released: null,
       genres: [],
       platforms: [],
-      rating: null,
+      rating: 8,
       reason: '',
       tags: [],
       extra: {},

@@ -47,6 +47,23 @@ describe('game edit dialog', () => {
     expect(router.replace).toHaveBeenCalledExactlyOnceWith('/games/details/g1')
   })
 
+  it('saves your rating', async () => {
+    // arrange
+    useGames().all = [makeGame({ id: 'g1', rating: null })]
+    const patch = vi.spyOn(api.games, 'patch').mockResolvedValue(makeGame({ id: 'g1', rating: 8 }))
+    route.params = { id: 'g1' }
+    render(EditDialog)
+    await flushPromises()
+
+    // act
+    await user.type(screen.getByPlaceholderText('Rating'), '8')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await flushPromises()
+
+    // assert
+    expect(patch).toHaveBeenCalledWith('g1', expect.objectContaining({ rating: 8 }))
+  })
+
   it('renders the current values', async () => {
     // arrange
     useGames().all = [makeGame({ id: 'g1' })]
