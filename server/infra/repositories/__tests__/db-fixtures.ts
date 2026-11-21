@@ -4,6 +4,7 @@ import { db } from '@server/infra'
 
 /** A fresh set of rows for every test; the server test env points `DATABASE_URL` at `:memory:`. */
 export async function resetDatabase() {
+  await db.delete(table.game)
   await db.delete(table.movieView)
   await db.delete(table.seriesView)
   await db.delete(table.movie)
@@ -28,6 +29,20 @@ export async function insertMovie(overrides: Partial<typeof table.movie.$inferIn
   }
 
   await db.insert(table.movie).values(row)
+
+  return row.id
+}
+
+export async function insertGame(overrides: Partial<typeof table.game.$inferInsert> = {}) {
+  const row = {
+    id: randomUUID(),
+    provider: 'manual',
+    title: 'A Game',
+    createdBy: 'creator',
+    ...overrides,
+  }
+
+  await db.insert(table.game).values(row)
 
   return row.id
 }

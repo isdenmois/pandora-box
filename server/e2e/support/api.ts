@@ -164,6 +164,7 @@ export async function seedExpiringSession(userId: string, expiresAt: Date) {
 
 /** Empties every table so one test cannot see another test's rows. */
 export async function resetDatabase() {
+  await db.delete(table.game)
   await db.delete(table.movieView)
   await db.delete(table.seriesView)
   await db.delete(table.session)

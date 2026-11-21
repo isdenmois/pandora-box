@@ -8,6 +8,7 @@ type Backup = Parameters<typeof backupRepository.restore>[0]
 const backup = (overrides: Partial<Record<string, unknown[]>> = {}): Backup =>
   ({
     user: [],
+    game: [],
     movie: [],
     movieView: [],
     series: [],
@@ -31,7 +32,7 @@ describe('backup create', () => {
     const data = await backupRepository.create()
 
     // assert
-    expect(Object.keys(data).sort()).toEqual(['movie', 'movieView', 'series', 'seriesView', 'user'])
+    expect(Object.keys(data).sort()).toEqual(['game', 'movie', 'movieView', 'series', 'seriesView', 'user'])
     expect(data.movie).toHaveLength(1)
     expect(data.user).toHaveLength(1)
   })
