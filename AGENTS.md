@@ -105,6 +105,17 @@ failure is logged and does not fail the run.
 - The home added-by filter is hidden by default; the filter button on the line below the toolbar shows/hides its chips, and hiding it clears the creator filter. Sort and filter buttons share the left end of that line; tag chips follow them without a label. Entering For Me clears the creator filter.
 - Import is admin-only: new rows get the importer as creator, existing rows keep theirs, and old `userId` values in the import JSON are ignored. Full backup/restore remains a server-owner exception and still includes other users' private rows; a legacy backup maps `userId` → `createdBy` and assigns ownerless rows to the first admin in the backup.
 
+### Games
+
+Private-only game library, designed in [`doc/games.md`](doc/games.md).
+
+- `game` rows are owner-scoped: there is no `private` column, `getAll` filters on `createdBy`, and every record route (poster upload and re-download included) answers `404` to another user, admins too.
+- Search is server-proxied RAWG behind `GameProvider`; `RAWG_IO_API_KEY` is optional and only `GET /api/v1/game/search` answers `503` without it. Selecting a result posts its fields directly, and manual rows carry `extId = null`.
+- `(createdBy, extId)` is unique, so one user cannot add the same RAWG game twice; NULLs stay distinct, so manual duplicates remain possible. A duplicate answers `409`.
+- `released` drives the derived Upcoming chip; the repository derives `year` from it. `plays` is a JSON array, and the `played*` columns are its denormalized last play, written only by `appendPlay` / `clearPlays`.
+- Game posters use the same local pipeline, orphan sweep and backup localization as movies/series.
+- `/games` and the RAWG search dialog must keep the `Powered by RAWG` link: RAWG's terms require an active attribution link wherever their data appears.
+
 ## Client conventions
 
 - API calls go through `client/shared/api/*`: `client.ts` exposes `apiFetch` (clears auth state on 401/403) and `createClient<T>(baseUrl)`, which wraps `hc<T>` typed against the matching `*AppType`. `request.ts` turns `!ok` responses into `ApiError { code, message, status, details }`; pages keep `try/catch` + `getMessage`.
