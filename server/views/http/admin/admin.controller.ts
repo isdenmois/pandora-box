@@ -2,6 +2,7 @@ import { admin, offsiteUC } from '@server/app'
 import {
   attributionRepository,
   backupRepository,
+  gameRepository,
   importRepository,
   movieRepository,
   OFFSITE_RETENTION,
@@ -19,9 +20,13 @@ import { BackupRestoreBody, ImportBody, ReassignAttributionBody, RegisterUserBod
 
 /** Ids that still have a row; anything else on disk is an orphan. */
 async function knownPosterIds(): Promise<Set<string>> {
-  const [movies, series] = await Promise.all([movieRepository.allIds(), seriesRepository.allIds()])
+  const [movies, series, games] = await Promise.all([
+    movieRepository.allIds(),
+    seriesRepository.allIds(),
+    gameRepository.allIds(),
+  ])
 
-  return new Set([...movies, ...series])
+  return new Set([...movies, ...series, ...games])
 }
 
 export const adminController = new Hono<AppEnv>()

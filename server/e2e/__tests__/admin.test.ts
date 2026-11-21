@@ -5,9 +5,10 @@ import { env } from '@server/infra'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { request, resetDatabase, seedSession } from '../support/api'
 import { PNG, uploadPosterForm } from '../support/poster'
-import { moviePayload, seriesPayload } from '../support/records'
+import { gamePayload, moviePayload, seriesPayload } from '../support/records'
 
 interface Backup {
+  game: Record<string, unknown>[]
   movie: Record<string, unknown>[]
   series: Record<string, unknown>[]
   user: Record<string, unknown>[]
@@ -104,6 +105,12 @@ describe('server e2e: admin', () => {
     })
     await request({
       method: 'POST',
+      path: '/v1/game',
+      cookie: alice.cookie,
+      body: gamePayload({ provider: 'manual', extId: null }),
+    })
+    await request({
+      method: 'POST',
       path: `/v1/movie/${movie.body.id}/viewed`,
       cookie: alice.cookie,
       body: { date: '2026-11-18', rating: 7, comment: '' },
@@ -116,6 +123,7 @@ describe('server e2e: admin', () => {
     expect(response.status).toBe(200)
     expect(response.body.movie).toHaveLength(1)
     expect(response.body.series).toHaveLength(1)
+    expect(response.body.game).toHaveLength(1)
     expect(response.body.movieView).toHaveLength(1)
     expect(response.body.user).toHaveLength(2)
     expect(response.body.user.every((row) => 'passwordHash' in row)).toBe(true)
@@ -323,6 +331,18 @@ describe('server e2e: admin', () => {
       cookie: admin.cookie,
       form: uploadPosterForm({}),
     })
+    const game = await request<{ id: string }>({
+      method: 'POST',
+      path: '/v1/game',
+      cookie: admin.cookie,
+      body: gamePayload({ provider: 'manual', extId: null }),
+    })
+    await request({
+      method: 'PATCH',
+      path: `/v1/game/${game.body.id}/poster`,
+      cookie: admin.cookie,
+      form: uploadPosterForm({}),
+    })
     // An orphan: an image file no row knows, and a fresh half-written temp file. The temp file
     // belongs to a save in flight (it is younger than the sweep's 10-minute cutoff), so only the
     // unknown image file may go.
@@ -344,6 +364,7 @@ describe('server e2e: admin', () => {
     expect(swept.status).toBe(200)
     expect(swept.body.removed).toBeGreaterThanOrEqual(1)
     expect(files).toContain(`${movie.body.id}.png`)
+    expect(files).toContain(`${game.body.id}.png`)
     expect(files).not.toContain(orphan)
     expect(files).toContain(inFlight)
   })

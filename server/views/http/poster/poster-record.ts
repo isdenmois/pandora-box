@@ -1,4 +1,4 @@
-import { movieRepository, seriesRepository } from '@server/infra'
+import { gameRepository, movieRepository, seriesRepository } from '@server/infra'
 
 export interface PosterRow {
   poster: string | null
@@ -25,12 +25,25 @@ export async function findPosterRow(id: string): Promise<PosterRow | null> {
 
   const series = await seriesRepository.byId(id)
 
-  return series
+  if (series) {
+    return {
+      poster: series.poster,
+      posterSource: series.posterSource,
+      private: series.private,
+      createdBy: series.createdBy,
+    }
+  }
+
+  // A game has no `private` column because every game is private: only its creator may drop the
+  // file, while the image route keeps serving it unauthenticated like any other poster.
+  const game = await gameRepository.byId(id)
+
+  return game
     ? {
-        poster: series.poster,
-        posterSource: series.posterSource,
-        private: series.private,
-        createdBy: series.createdBy,
+        poster: game.poster,
+        posterSource: game.posterSource,
+        private: true,
+        createdBy: game.createdBy,
       }
     : null
 }

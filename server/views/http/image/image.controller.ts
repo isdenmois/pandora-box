@@ -1,5 +1,5 @@
 import { contentTypeForExtension, IMAGE_URL_PREFIX, parsePosterFileName } from '@server/domain'
-import { movieRepository, posterRepository, seriesRepository } from '@server/infra'
+import { gameRepository, movieRepository, posterRepository, seriesRepository } from '@server/infra'
 import { getSession } from '@server/views/auth'
 import type { Context } from 'hono'
 import { Hono } from 'hono'
@@ -121,9 +121,10 @@ export const imageController = createImageController({
   isFailing: (source) => posterRepository.fetcher.isFailing(source),
   findRecord: findPosterRow,
   async setPosterPath(id, path) {
-    // Only one of the two tables holds this id.
+    // Only one of the three tables holds this id.
     await movieRepository.setPosterPath(id, path)
     await seriesRepository.setPosterPath(id, path)
+    await gameRepository.setPosterPath(id, path)
   },
   async hasSession(c) {
     // Validation must not rotate: a poster request has no use for the new cookie, and rotating

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@server/infra', () => ({
+  gameRepository: { byId: vi.fn() },
   movieRepository: { byId: vi.fn() },
   seriesRepository: { byId: vi.fn() },
 }))
 
-const { movieRepository, seriesRepository } = await import('@server/infra')
+const { gameRepository, movieRepository, seriesRepository } = await import('@server/infra')
 const { findPosterRow } = await import('../poster-record')
 
 const MOVIE = {
@@ -24,12 +25,20 @@ const SERIES = {
   private: true,
   createdBy: 'someone-else',
 }
+const GAME = {
+  id: 'game-1',
+  title: 'A Game',
+  poster: '/images/game-1.webp',
+  posterSource: 'https://cdn.test/game-1.webp',
+  createdBy: 'game-owner',
+}
 
 describe('findPosterRow', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(movieRepository.byId).mockResolvedValue(null)
     vi.mocked(seriesRepository.byId).mockResolvedValue(null)
+    vi.mocked(gameRepository.byId).mockResolvedValue(null)
   })
 
   it('returns the movie row and does not look up series when the id is a movie', async () => {
@@ -68,7 +77,27 @@ describe('findPosterRow', () => {
     expect(seriesRepository.byId).toHaveBeenCalledExactlyOnceWith(SERIES.id)
   })
 
-  it('returns null when neither table holds the id', async () => {
+  it('falls back to the game row when no movie or series matches', async () => {
+    // arrange
+    vi.mocked(gameRepository.byId).mockResolvedValue(GAME as never)
+
+    // act
+    const row = await findPosterRow(GAME.id)
+
+    // assert
+    // Every game is private-only, so the bare poster route must check the creator too.
+    expect(row).toEqual({
+      poster: GAME.poster,
+      posterSource: GAME.posterSource,
+      private: true,
+      createdBy: GAME.createdBy,
+    })
+    expect(movieRepository.byId).toHaveBeenCalledExactlyOnceWith(GAME.id)
+    expect(seriesRepository.byId).toHaveBeenCalledExactlyOnceWith(GAME.id)
+    expect(gameRepository.byId).toHaveBeenCalledExactlyOnceWith(GAME.id)
+  })
+
+  it('returns null when no table holds the id', async () => {
     // arrange
     // act
     const row = await findPosterRow('missing')
@@ -77,6 +106,7 @@ describe('findPosterRow', () => {
     expect(row).toBeNull()
     expect(movieRepository.byId).toHaveBeenCalledExactlyOnceWith('missing')
     expect(seriesRepository.byId).toHaveBeenCalledExactlyOnceWith('missing')
+    expect(gameRepository.byId).toHaveBeenCalledExactlyOnceWith('missing')
   })
 
   it('carries only the poster fields, not the rest of the record', async () => {

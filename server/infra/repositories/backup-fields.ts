@@ -9,7 +9,7 @@ export type BackupTable = keyof typeof toBackup
  * poster tables go through the same mapping as a create; every other table is restored as-is.
  */
 function withLocalPoster(table: BackupTable, row: Record<string, unknown>) {
-  if (table !== 'movie' && table !== 'series') {
+  if (table !== 'movie' && table !== 'series' && table !== 'game') {
     return row
   }
 
@@ -21,7 +21,8 @@ function withLocalPoster(table: BackupTable, row: Record<string, unknown>) {
 /**
  * Pre-migration backups carry `userId` and no `createdBy`. Map that to the creator, assigning the
  * ownerless rows to the first admin in the backup (falling back to its first user). New backups
- * already have `createdBy`, so this is a no-op for them.
+ * already have `createdBy`, so this is a no-op for them. Games have never had a legacy shape and
+ * have no `private`/`recommendedBy` columns, so they must stay out of this branch.
  */
 function withOwnership(table: BackupTable, row: Record<string, unknown>, fallbackCreatorId: string | null) {
   if (table !== 'movie' && table !== 'series') {

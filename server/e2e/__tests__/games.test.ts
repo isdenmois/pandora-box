@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { request, resetDatabase, seedSession } from '../support/api'
+import { request, requestBytes, resetDatabase, seedSession } from '../support/api'
+import { PNG, uploadPosterForm } from '../support/poster'
 import { gamePayload } from '../support/records'
 
 const PATH = '/v1/game'
@@ -193,5 +194,57 @@ describe('server e2e: game library', () => {
 
     // assert
     expect(response.status).toBe(422)
+  })
+
+  it('round-trips an uploaded poster through the shared image route', async () => {
+    // arrange
+    const alice = await seedSession('alice')
+    const created = await request<GameRow>({
+      method: 'POST',
+      path: PATH,
+      cookie: alice.cookie,
+      body: gamePayload({ provider: 'manual', extId: null }),
+    })
+    const id = created.body.id
+
+    // act
+    const uploaded = await request<{ title: string; poster: string; posterSource: string | null }>({
+      method: 'PATCH',
+      path: `${PATH}/${id}/poster`,
+      cookie: alice.cookie,
+      form: uploadPosterForm({ title: 'After' }),
+    })
+    const served = await requestBytes({ path: `/images/${id}.png`, base: 'root' })
+
+    // assert
+    expect(uploaded.status).toBe(200)
+    expect(uploaded.body).toMatchObject({ title: 'After', poster: `/images/${id}.png`, posterSource: null })
+    expect(served.status).toBe(200)
+    expect(served.contentType).toBe('image/png')
+    expect(Buffer.from(served.bytes).equals(PNG)).toBe(true)
+  })
+
+  it('keeps a game poster file addressable for its owner only', async () => {
+    // arrange
+    const alice = await seedSession('alice')
+    const bob = await seedSession('bob')
+    const created = await request<GameRow>({
+      method: 'POST',
+      path: PATH,
+      cookie: alice.cookie,
+      body: gamePayload({ poster: 'http://127.0.0.1/poster.jpg' }),
+    })
+
+    // act
+    // The image route answers hits unauthenticated, exactly like movie and series posters.
+    const coldMiss = await requestBytes({ path: `/images/${created.body.id}.jpg`, base: 'root' })
+    const foreignDrop = await request({ method: 'DELETE', path: `/v1/poster/${created.body.id}`, cookie: bob.cookie })
+    const ownerDrop = await request({ method: 'DELETE', path: `/v1/poster/${created.body.id}`, cookie: alice.cookie })
+
+    // assert
+    expect(coldMiss.status).toBe(302)
+    expect(coldMiss.location).toBe('http://127.0.0.1/poster.jpg')
+    expect(foreignDrop.status).toBe(404)
+    expect(ownerDrop.status).toBe(200)
   })
 })

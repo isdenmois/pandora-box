@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const { backupRepository, movieRepository } = await import('@server/infra')
-const { insertMovie, insertUser, resetDatabase } = await import('./db-fixtures')
+const { backupRepository, gameRepository, movieRepository } = await import('@server/infra')
+const { insertGame, insertMovie, insertUser, resetDatabase } = await import('./db-fixtures')
 
 type Backup = Parameters<typeof backupRepository.restore>[0]
 
@@ -27,6 +27,7 @@ describe('backup create', () => {
     // arrange
     await insertUser('user-1')
     await insertMovie({ createdBy: 'user-1' })
+    await insertGame({ createdBy: 'user-1' })
 
     // act
     const data = await backupRepository.create()
@@ -34,6 +35,7 @@ describe('backup create', () => {
     // assert
     expect(Object.keys(data).sort()).toEqual(['game', 'movie', 'movieView', 'series', 'seriesView', 'user'])
     expect(data.movie).toHaveLength(1)
+    expect(data.game).toHaveLength(1)
     expect(data.user).toHaveLength(1)
   })
 })
@@ -127,5 +129,26 @@ describe('backup restore', () => {
     // assert
     await expect(restore).rejects.toThrow('Backup contains rows without an owner')
     expect(await movieRepository.byId(oldId)).not.toBeNull()
+  })
+
+  it('restores a game with its poster localized and no private column', async () => {
+    // arrange
+    const data = backup({
+      user: [{ id: 'user-1', username: 'user-1', passwordHash: 'hash', role: 'user' }],
+      game: [{ id: 'game-1', title: 'Old Game', createdBy: 'user-1', poster: 'https://cdn.example.com/game.webp' }],
+    })
+
+    // act
+    await backupRepository.restore(data)
+
+    // assert
+    const row = await gameRepository.byId('game-1')
+    expect(row).toMatchObject({
+      createdBy: 'user-1',
+      poster: '/images/game-1.webp',
+      posterSource: 'https://cdn.example.com/game.webp',
+    })
+    expect(row).not.toHaveProperty('private')
+    expect(row).not.toHaveProperty('recommendedBy')
   })
 })

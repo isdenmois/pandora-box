@@ -52,4 +52,26 @@ describe('backup row normalization', () => {
       'Backup contains rows without an owner',
     )
   })
+
+  it('localizes a game poster without injecting movie columns', () => {
+    // arrange
+    const oldGame = {
+      id: 'game-1',
+      title: 'Old Game',
+      poster: 'https://cdn.example.com/game.webp',
+      createdBy: 'user-1',
+    }
+
+    // act
+    const row = normalizeRow('game', oldGame, 'admin-id')
+
+    // assert
+    expect(row).toMatchObject({
+      createdBy: 'user-1',
+      poster: '/images/game-1.webp',
+      posterSource: 'https://cdn.example.com/game.webp',
+    })
+    expect(row).not.toHaveProperty('private')
+    expect(row).not.toHaveProperty('recommendedBy')
+  })
 })

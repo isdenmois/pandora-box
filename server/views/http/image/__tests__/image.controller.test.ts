@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 // The controller module also builds the production instance, which reaches the database
 // through `@/infra`; stubbing both keeps these tests free of bun:sqlite.
 vi.mock('@server/infra', () => ({
+  gameRepository: { byId: vi.fn(), setPosterPath: vi.fn() },
   movieRepository: { byId: vi.fn(), setPosterPath: vi.fn() },
   seriesRepository: { byId: vi.fn(), setPosterPath: vi.fn() },
   posterRepository: {
