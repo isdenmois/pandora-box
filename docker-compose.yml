@@ -6,6 +6,9 @@ services:
     environment:
       DATABASE_URL: /data/local.db
       OMDB_URL: ${OMDB_URL}
+      # Unset RAWG key keeps the game page usable; only search answers 503.
+      RAWG_IO_API_KEY: ${RAWG_IO_API_KEY:-}
+      RAWG_URL: ${RAWG_URL:-https://api.rawg.io/api}
       IMAGE_DIR: /data/images
       # Offsite backup. Unset values arrive as empty strings, which the env schema reads as absent.
       FIREBASE_DB_URL: ${FIREBASE_DB_URL:-}

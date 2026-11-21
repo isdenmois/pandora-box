@@ -20,7 +20,12 @@ const EnvSchema = v.object({
   IMAGE_FETCH: v.optional(v.picklist(['on', 'off']), 'on'),
   /** Realtime Database URL, e.g. `https://<project>-default-rtdb.<region>.firebasedatabase.app`. */
   FIREBASE_DB_URL: v.optional(v.pipe(v.string(), v.url())),
-  /** Service-account JSON in base64: the PEM newlines do not survive `.env` or compose otherwise. */
+  /** RAWG key; unset keeps manual add and CRUD working and only `/game/search` answers 503. */
+  RAWG_IO_API_KEY: v.optional(v.pipe(v.string(), v.nonEmpty())),
+  RAWG_URL: v.optional(
+    v.pipe(v.string(), v.url()),
+    'https://api.rawg.io/api',
+  ) /** Service-account JSON in base64: the PEM newlines do not survive `.env` or compose otherwise. */,
   FIREBASE_SERVICE_ACCOUNT_B64: v.optional(v.pipe(v.string(), v.nonEmpty())),
   /** Bearer token the offsite backup cron sends. Unset keeps the machine endpoint off. */
   BACKUP_TOKEN: v.optional(v.pipe(v.string(), v.minLength(16))),
@@ -41,6 +46,8 @@ const {
   FIREBASE_DB_URL,
   FIREBASE_SERVICE_ACCOUNT_B64,
   BACKUP_TOKEN,
+  RAWG_IO_API_KEY,
+  RAWG_URL,
 } = v.parse(EnvSchema, source)
 
 export const env = {
@@ -52,4 +59,6 @@ export const env = {
   FIREBASE_DB_URL,
   FIREBASE_SERVICE_ACCOUNT_B64,
   BACKUP_TOKEN,
+  RAWG_IO_API_KEY,
+  RAWG_URL,
 }
