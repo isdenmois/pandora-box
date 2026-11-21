@@ -3,7 +3,7 @@
 Design record for the games feature: a private-only list of video games, added from
 [RAWG](https://rawg.io/apidocs), living on its own page (`/games`) with local genre and year filters.
 
-Status: **design agreed, not implemented.** This document is the source of truth for the build.
+Status: **implemented.** This document remains the source of truth for the feature.
 
 ---
 
