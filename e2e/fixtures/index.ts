@@ -1,3 +1,4 @@
+export * from './game.fixtures'
 export * from './movie.fixtures'
 export * from './poster.fixture'
 export * from './search.fixture'

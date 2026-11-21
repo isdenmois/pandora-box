@@ -1,0 +1,48 @@
+import type { Game } from '../../server/domain/entities'
+
+export type { Game }
+
+export const gamesFixture: Game[] = [
+  {
+    id: '1',
+    extId: '3328',
+    provider: 'rawg',
+    title: 'The Witcher 3',
+    poster: null,
+    posterSource: null,
+    year: 2015,
+    released: '2015-05-19',
+    genres: ['Action', 'RPG'],
+    platforms: ['PC'],
+    rating: null,
+    reason: null,
+    played: null,
+    playedRating: null,
+    playedComment: null,
+    plays: null,
+    tags: null,
+    createdBy: 'user-1',
+    extra: { slug: 'the-witcher-3-wild-hunt' },
+  },
+  {
+    id: '2',
+    extId: '3498',
+    provider: 'rawg',
+    title: 'Hades',
+    poster: null,
+    posterSource: null,
+    year: 2020,
+    released: '2020-09-17',
+    genres: ['Action', 'Indie'],
+    platforms: ['PC'],
+    rating: null,
+    reason: null,
+    played: null,
+    playedRating: null,
+    playedComment: null,
+    plays: null,
+    tags: null,
+    createdBy: 'user-1',
+    extra: { slug: 'hades' },
+  },
+]

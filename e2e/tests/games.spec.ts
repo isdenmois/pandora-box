@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test'
+import { type Game, gamesFixture } from '../fixtures'
+import { GameMock, UserMock } from '../mocks'
+import { GamesPageObject } from '../page-objects'
+
+test('games page', async ({ page }) => {
+  const gamesPageObject = new GamesPageObject(page)
+  const games: Game[] = gamesFixture.map((game) => ({ ...game }))
+
+  // arrange
+  await UserMock.mockCurrent(page)
+  await UserMock.mockList(page)
+  await GameMock.mockRest(page, games)
+  // The API owns the play columns, so the stub mirrors what the server would store.
+  await page.route('**/api/v1/game/*/play', async (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-2)!
+    const game = games.find((item) => item.id === id)!
+    const play = route.request().postDataJSON() as { date: string; rating: number; comment: string }
+
+    game.plays = [...(game.plays ?? []), play]
+    game.played = play.date
+    game.playedRating = play.rating
+    game.playedComment = play.comment
+
+    await route.fulfill({ json: game })
+  })
+
+  await test.step('Open the games page and filter by genre and year', async () => {
+    // act
+    await page.goto('/games')
+
+    // assert
+    await expect(gamesPageObject.game('1')).toBeVisible()
+    await expect(gamesPageObject.game('1')).toContainText('The Witcher 3')
+    await expect(gamesPageObject.game('2')).toBeVisible()
+
+    // act
+    await gamesPageObject.genre('RPG').click()
+
+    // assert
+    await expect(gamesPageObject.game('1')).toBeVisible()
+    await expect(gamesPageObject.game('2')).toBeHidden()
+
+    // act
+    await gamesPageObject.year(2015).click()
+
+    // assert
+    await expect(gamesPageObject.game('1')).toBeVisible()
+  })
+
+  await test.step('Open details and add a play', async () => {
+    // act
+    await gamesPageObject.game('1').click()
+
+    // assert
+    await expect(gamesPageObject.detailsDialog).toBeVisible()
+    await expect(gamesPageObject.detailsDialog.getByRole('heading', { name: 'The Witcher 3' })).toBeVisible()
+
+    // act
+    await gamesPageObject.detailsDialog.getByRole('button', { name: 'Played' }).click()
+    await expect(gamesPageObject.playedDialog).toBeVisible()
+    await gamesPageObject.playedDialog.getByTestId('star-9').click()
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/v1/game/1/play') &&
+        response.request().method() === 'POST' &&
+        response.status() === 200,
+    )
+    await gamesPageObject.playedDialog.getByRole('button', { name: 'Played' }).click()
+    await saved
+
+    // assert
+    await expect(gamesPageObject.detailsDialog).toBeVisible()
+    await expect(gamesPageObject.detailsDialog.getByRole('button', { name: 'Played again' })).toBeVisible()
+    await expect(gamesPageObject.detailsDialog.getByTestId('game-status')).toContainText('Played')
+  })
+
+  await test.step('Reload and see the played state persisted', async () => {
+    // act
+    await page.goto('/games')
+    await gamesPageObject.playedToggle.click()
+
+    // assert
+    await expect(gamesPageObject.game('1')).toBeVisible()
+    await expect(gamesPageObject.game('2')).toBeHidden()
+
+    // act
+    await gamesPageObject.game('1').click()
+
+    // assert
+    await expect(gamesPageObject.detailsDialog.getByRole('button', { name: 'Played again' })).toBeVisible()
+  })
+})

@@ -1,3 +1,4 @@
+export * from './game.mock'
 export * from './movie.mock'
 export * from './search.mock'
 export * from './series.mock'

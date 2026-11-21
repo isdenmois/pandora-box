@@ -1,1 +1,6 @@
+export { default as AddManualDialog } from './add-manual-dialog.vue'
+export { default as DetailsDialog } from './details-dialog.vue'
+export { default as EditDialog } from './edit-dialog.vue'
 export { default as GamesPage } from './games-page.vue'
+export { default as PlayedDialog } from './played-dialog.vue'
+export { default as SearchDialog } from './search-dialog.vue'

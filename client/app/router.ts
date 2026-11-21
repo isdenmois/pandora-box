@@ -17,7 +17,17 @@ const router = createRouter({
       ],
     },
     { path: '/settings', component: () => import('@/pages/settings').then((m) => m.SettingsPage) },
-    { path: '/games', component: () => import('@/pages/games').then((m) => m.GamesPage) },
+    {
+      path: '/games',
+      component: () => import('@/pages/games').then((m) => m.GamesPage),
+      children: [
+        { path: 'search', component: () => import('@/pages/games').then((m) => m.SearchDialog) },
+        { path: 'add/manual', component: () => import('@/pages/games').then((m) => m.AddManualDialog) },
+        { path: 'details/:id', component: () => import('@/pages/games').then((m) => m.DetailsDialog) },
+        { path: 'edit/:id', component: () => import('@/pages/games').then((m) => m.EditDialog) },
+        { path: 'played/:id', component: () => import('@/pages/games').then((m) => m.PlayedDialog) },
+      ],
+    },
     {
       path: '/admin',
       beforeEnter: [authGuard],
