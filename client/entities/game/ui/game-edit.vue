@@ -244,7 +244,7 @@ const toDelete = async () => {
     </label>
 
     <label class="field">
-      <div class="label">Your rating</div>
+      <div class="label">Rating</div>
       <input
         type="text"
         inputmode="decimal"

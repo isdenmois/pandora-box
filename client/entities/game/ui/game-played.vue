@@ -71,7 +71,7 @@ const clear = async () => {
     <div class="flex mt-2 gap-4">
       <div class="flex flex-col mt-2 gap-4">
         <label class="field">
-          <div class="label">Rating {{ fields.rating }}/10</div>
+          <div class="label">Play rating {{ fields.rating }}/10</div>
 
           <RatingInput v-model="fields.rating" />
           <div v-for="error in errors?.nested?.rating" :key="error">{{ error }}</div>

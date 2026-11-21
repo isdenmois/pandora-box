@@ -14,7 +14,7 @@ In:
 - A dedicated `/games` page, reachable from the navbar. Games never appear on the home page.
 - Private-only rows: a game belongs to the account that added it and to nobody else.
 - Add by searching RAWG (server-proxied, key never reaches the browser) or by hand.
-- Track want-to-play, personal rating, played state with replays, tags and a reason.
+- Track want-to-play, a rating seeded from RAWG and editable, played state with replays, tags and a reason.
 - Filters by genre and release year, plus search, sort, played toggle and an upcoming chip.
 
 Out (deliberately):
@@ -26,15 +26,16 @@ Out (deliberately):
 
 ## 2. Glossary
 
-| Term            | Meaning in this codebase                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Game**        | One row in `game`: a title the session user wants to play, is playing, or has played. Always owned by exactly one user.     |
-| **RAWG game**   | A game whose `provider` is `'rawg'` and whose `extId` is the RAWG numeric id. Created from a search result.                 |
-| **Manual game** | A game whose `provider` is `'manual'` and whose `extId` is `null`. Typed in by the user; never fetched, never deduplicated. |
-| **Play**        | One finished playthrough: `{ date, rating, comment }`. A game has zero or more. The last appended play is the current one.  |
-| **Played**      | `plays.length > 0`. The row also carries `played`/`playedRating`/`playedComment`, a denormalized copy of the last play.     |
-| **Upcoming**    | Derived, never stored: `released` exists and is later than today. Games without a release date are never upcoming.          |
-| **Library**     | The set of games owned by the session user: `WHERE created_by = :userId`.                                                   |
+| Term            | Meaning in this codebase                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Game**        | One row in `game`: a title the session user wants to play, is playing, or has played. Always owned by exactly one user.          |
+| **RAWG game**   | A game whose `provider` is `'rawg'` and whose `extId` is the RAWG numeric id. Created from a search result.                      |
+| **Manual game** | A game whose `provider` is `'manual'` and whose `extId` is `null`. Typed in by the user; never fetched, never deduplicated.      |
+| **Play**        | One finished playthrough: `{ date, rating, comment }`. A game has zero or more. The last appended play is the current one.       |
+| **Rating**      | The 0–10 score in `game.rating`. A RAWG game is seeded on add (community ×2, else Metacritic ÷10) and the user may overwrite it. |
+| **Played**      | `plays.length > 0`. The row also carries `played`/`playedRating`/`playedComment`, a denormalized copy of the last play.          |
+| **Upcoming**    | Derived, never stored: `released` exists and is later than today. Games without a release date are never upcoming.               |
+| **Library**     | The set of games owned by the session user: `WHERE created_by = :userId`.                                                        |
 
 ## 3. Decisions
 
@@ -54,6 +55,7 @@ Out (deliberately):
 | 12  | The games page uses the same 2:3 card as movies                                                            | Consistency with Home; RAWG's 16:9 art is centre-cropped by `object-cover`.                                                                                                                                                                             |
 | 13  | Sort order is rating → year → title                                                                        | Chosen over the Home cycle: the games list is discovery-oriented, so "what would I rate highest, newest first" is the default question.                                                                                                                 |
 | 14  | Upcoming is a chip, not a separate section                                                                 | The game stays in the main list; the chip narrows to unreleased titles. No `scheduled` column and no manual override.                                                                                                                                   |
+| 15  | `rating` is seeded from RAWG on add: community ×2, else Metacritic ÷10                                     | Unplayed games had no sortable score, so rating sorting only reflected played titles. The provider value gives every added game a 0–10 starting point, and the user may still overwrite it.                                                             |
 
 ## 4. RAWG API facts (verified against the live API)
 
@@ -95,7 +97,7 @@ export const game = sqliteTable(
     released: text(), // YYYY-MM-DD, drives derived Upcoming
     genres: blob({ mode: 'json' }).$type<string[]>(),
     platforms: blob({ mode: 'json' }).$type<string[]>(),
-    rating: real(), // your rating, 1-10
+    rating: real(), // 0-10; seeded from RAWG on add, editable afterwards
     reason: text(),
     played: text(), // last play date (denormalized)
     playedRating: integer(), // last play rating (denormalized)
@@ -176,11 +178,14 @@ Create payload from a search result:
   "released": "2013-09-17",
   "genres": ["Action"],
   "platforms": ["PlayStation 5", "Xbox One"],
+  "rating": 8.92,
   "extra": { "rawgRating": 4.46, "metacritic": 92, "slug": "grand-theft-auto-v" }
 }
 ```
 
-The RAWG community rating and Metacritic never land in `rating`; that column is the user's own.
+`rating` is seeded on add by `ratingFromRawg`: the RAWG community score (0–5) × 2, falling back to
+Metacritic ÷ 10 when RAWG has no score. Both raw values also stay in `extra` for provenance. The
+user can overwrite the seeded rating in the edit form.
 
 ## 7. Provider contract
 
@@ -342,12 +347,12 @@ Tag suggestions for `GameEdit` come from the games page's own list. The `useTags
 
 - `GameItem` — `ItemAdaptive` with `description = year ⸱ genres[0]`, rating = `playedRating ?? rating`,
   test id `game-<id>`.
-- `GameDetails` — poster, title, year, genres, platforms, your rating, played state and every play
+- `GameDetails` — poster, title, year, genres, platforms, rating, played state and every play
   (date, rating, comment), reason, tags; `Edit`, `Played`, `View on RAWG` (via `extra.slug`).
 - `GameEdit` — title, released date and year, genres and platforms as `TagsInput` fields, rating,
   reason, tags, poster URL or upload; uses `useConfirm` for delete.
-- `GamePlayed` — date, stars, comment via the shared `MarkAsViewed`-style form; when plays exist the
-  action reads "Played again" and appends, and a clear action removes all plays.
+- `GamePlayed` — date, play rating, comment via the shared `MarkAsViewed`-style form; when plays exist
+  the action reads "Played again" and appends, and a clear action removes all plays.
 
 ## 10. Config
 
@@ -387,6 +392,7 @@ Client:
 | Test                                                | Proves                                                                                                                                                |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `games-api.test.ts`                                 | URLs, methods, multipart poster call, play payloads                                                                                                   |
+| `pages/games/model/__tests__/rawg-rating.test.ts`   | Community ×2, Metacritic ÷10 fallback, zero treated as absent                                                                                         |
 | `entities/game/model/__tests__/game.test.ts`        | refresh/loading, create appends, `markPlayed` and `clearPlays` take the server row                                                                    |
 | `pages/games/model/__tests__/games-filters.test.ts` | Single-select chips, year/genre derivation, played and upcoming filters, rating → year → title order, chips hide games with no year                   |
 | `pages/games/__tests__/*`                           | Search result click posts once and closes; `409` shows "Already in your library"; manual add payload; edit saves edited genres; played dialog appends |
@@ -436,4 +442,5 @@ Final gate: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run t
 | Chose no `private` column                                                                                                                                                                                                           | The user asked for a private-only list; removing the flag removes the leak                                |
 | Chose repository-side `year` derivation from `released`                                                                                                                                                                             | Keeps the two date columns from contradicting each other for RAWG games                                   |
 | Chose `502` for RAWG failures                                                                                                                                                                                                       | Matches the existing `upstream()` helper and the offsite backup precedent; `500` conveys nothing          |
+| Seeded `rating` from RAWG on add                                                                                                                                                                                                    | Unplayed games had no sortable score; community ×2 / Metacritic ÷10, and the user can still overwrite it  |
 | Deferred all code                                                                                                                                                                                                                   | The request was for the design record first                                                               |

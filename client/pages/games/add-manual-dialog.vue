@@ -101,7 +101,7 @@ const { form, submit, submitting, errors } = useForm({
         </label>
 
         <label class="field mt-4">
-          <div class="label">Your rating</div>
+          <div class="label">Rating</div>
           <input
             type="text"
             inputmode="decimal"

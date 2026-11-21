@@ -67,7 +67,7 @@ const rawgUrl = computed(() => (slug.value ? `https://rawg.io/games/${slug.value
 
     <div class="mt-4 grid grid-cols-2 gap-3">
       <label v-if="data.rating" class="field">
-        <div class="label">Your rating</div>
+        <div class="label">Rating</div>
         {{ data.rating }}/10
       </label>
 

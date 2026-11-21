@@ -6,6 +6,7 @@ import { api, type GameCreate, type GameSearchItem } from '@/shared/api'
 import { ApiError } from '@/shared/api/error'
 import { getMessage, vFocusOnMount } from '@/shared/lib'
 import { Dialog, Icon, Item, icons, Spinner } from '@/shared/ui'
+import { ratingFromRawg } from './model'
 
 const router = useRouter()
 const games = useGames()
@@ -49,7 +50,7 @@ const toCreate = (item: GameSearchItem): GameCreate => ({
   released: item.released,
   genres: item.genres,
   platforms: item.platforms,
-  rating: null,
+  rating: ratingFromRawg(item),
   reason: null,
   tags: null,
   extra: { rawgRating: item.rating, metacritic: item.metacritic, slug: item.slug },
