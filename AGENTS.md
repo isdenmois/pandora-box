@@ -21,6 +21,7 @@ bun run dev          # vite dev server (client) on :5173, proxies /api → :3000
 bun run server       # API server with --watch on :3000
 npm run lint         # biome check .   (npm, not bun, for scripts)
 npm run format       # biome check --write .
+mise run lint:docker # radolint on Dockerfile* (hadolint-compatible, .hadolint.yaml)
 npm run test:client  # vitest --run (jsdom; client tests colocated in __tests__/ dirs)
 npm run test:server  # vitest --run (node env; server tests + server HTTP e2e)
 npm run test:unit    # test:client + test:server
@@ -38,7 +39,7 @@ npm run db:studio    # drizzle studio
 
 Git hooks are managed by lefthook (`lefthook.yml`, installed via the `prepare` script):
 
-- pre-commit: `biome check --write` on staged files, fixes re-staged (`stage_fixed`); server typecheck when a `server/**/*.ts` file is staged, client `vue-tsc` when a `client/**/*.{ts,vue}` file is staged.
+- pre-commit: `biome check --write` on staged files, fixes re-staged (`stage_fixed`); server typecheck when a `server/**/*.ts` file is staged, client `vue-tsc` when a `client/**/*.{ts,vue}` file is staged; `radolint` when a `Dockerfile*` is staged (or on both Dockerfiles when `.hadolint.yaml` is).
 - pre-push: `test:server`, `test:client`, `test:pw` as parallel jobs.
 
 `npm run typecheck` runs the server `tsc` project and the client `vue-tsc` project. `typecheck:client` follows `AppType` into the server graph, which is intentional: the `hc` client depends on exactly that graph, so `client/tsconfig.app.json` also includes `bun-types` to resolve `bun:sqlite`.

@@ -1,0 +1,10 @@
+# Read by radolint (a hadolint drop-in) from the repo root, and by the
+# pre-commit hook. Notes still print, but only warnings and errors fail.
+failure-threshold: warning
+
+ignored:
+  # Distro packages stay unpinned; the base image tag carries the version.
+  - DL3008
+  - DL3018
+  # RUN layers are split deliberately so the build cache survives edits.
+  - DL3059

@@ -4,6 +4,12 @@ pre-commit:
       glob: "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,vue,html,css,json,jsonc}"
       run: biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
+    - name: lint:docker
+      glob: "Dockerfile*"
+      run: mise exec -- radolint {staged_files}
+    - name: lint:docker:config
+      glob: ".hadolint.yaml"
+      run: mise exec -- radolint Dockerfile*
     - name: typecheck:server
       glob: "server/**/*.ts"
       run: npm run typecheck:server

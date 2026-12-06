@@ -1,2 +1,8 @@
 [tools]
 node = "26"
+"github:DevanshChoubey/radolint" = "0.3.0"
+
+[tasks."lint:docker"]
+description = "Lint Dockerfile* with radolint"
+dir = "{{config_root}}"
+run = "radolint Dockerfile*"
