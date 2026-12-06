@@ -34,7 +34,7 @@ const register = async () => {
 
     <input class="mt-4" :class="{ error: message }" type="password" placeholder="Password" v-model="password">
 
-    <p v-if="message" class="mt-4" style="color: red">{{ message }}</p>
+    <p v-if="message" class="mt-4" style="color: red;">{{ message }}</p>
 
     <div class="mt-4">
       <button type="submit">Register</button>

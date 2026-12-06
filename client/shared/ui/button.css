@@ -58,6 +58,11 @@ button.icon {
   padding: 4px;
 }
 
+button:disabled {
+  cursor: initial;
+  opacity: 0.5;
+}
+
 button:not(:disabled) {
   &:hover {
     opacity: 0.9;
@@ -66,9 +71,4 @@ button:not(:disabled) {
   &:active {
     opacity: 0.5;
   }
-}
-
-button:disabled {
-  cursor: initial;
-  opacity: 0.5;
 }

@@ -212,7 +212,7 @@ onMounted(load)
       v-for="row in filtered"
       :key="keyFor(row)"
       class="flex flex-wrap items-center gap-4 p-3 rounded-lg"
-      style="background-color: var(--surface2)"
+      style="background-color: var(--surface2);"
     >
       <input
         type="checkbox"

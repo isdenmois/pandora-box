@@ -83,6 +83,6 @@ onMounted(load)
     <p v-else class="mt-4">Not configured: set FIREBASE_DB_URL, FIREBASE_SERVICE_ACCOUNT_B64 and BACKUP_TOKEN.</p>
 
     <p v-if="saved" class="mt-4">{{ saved }}</p>
-    <p v-if="error" class="mt-4" style="color: red">{{ error }}</p>
+    <p v-if="error" class="mt-4" style="color: red;">{{ error }}</p>
   </section>
 </template>
