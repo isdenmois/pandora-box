@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto'
 import { type Movie, type MovieCreate, type MovieUpdate, table } from '@server/domain'
+import { newId } from '@server/shared'
 import { eq, or } from 'drizzle-orm'
 import { db } from '../db'
 import { posterRepository } from './poster.instance'
@@ -8,7 +8,7 @@ import { recordUpdateFor } from './record-update'
 
 export const movieRepository = {
   async create(data: MovieCreate, creatorId: string): Promise<Movie> {
-    const id = randomUUID()
+    const id = newId()
     const poster = posterFieldsFor(id, data.poster)
     const values = { ...data, ...poster, id, createdBy: creatorId }
 
@@ -77,7 +77,7 @@ export const movieRepository = {
   },
 
   async markAsViewed(movieId: string, userId: string, date: string, rating: number, comment: string) {
-    const id = randomUUID()
+    const id = newId()
     const data = {
       id,
       movieId,

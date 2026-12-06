@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto'
 import { type Game, type GameCreate, type GameUpdate, type Play, table } from '@server/domain'
+import { newId } from '@server/shared'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db'
 import { posterRepository } from './poster.instance'
@@ -16,7 +16,7 @@ function yearFor(released: string | null | undefined, year: number | null | unde
  */
 export const gameRepository = {
   async create(data: GameCreate, creatorId: string): Promise<Game> {
-    const id = randomUUID()
+    const id = newId()
     const poster = posterFieldsFor(id, data.poster)
     const values = {
       ...data,

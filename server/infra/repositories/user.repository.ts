@@ -1,11 +1,11 @@
-import { randomUUID } from 'node:crypto'
 import { table, type User, type UserSummary } from '@server/domain'
+import { newId } from '@server/shared'
 import { eq } from 'drizzle-orm'
 import { db } from '../db'
 
 export const userRepository = {
   createUser(username: string, passwordHash: string) {
-    const id = randomUUID()
+    const id = newId()
 
     return db.insert(table.user).values({ id, username, passwordHash })
   },

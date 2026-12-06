@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto'
 import { SESSION_EXPIRE_IN, type Session, table } from '@server/domain'
+import { newId } from '@server/shared'
 import { eq } from 'drizzle-orm'
 import { db } from '../db'
 
@@ -11,7 +11,7 @@ export interface SessionWithUser {
 
 export const sessionRepository = {
   async create(userId: string) {
-    const sessionId = randomUUID()
+    const sessionId = newId()
     const session: Session = {
       id: sessionId,
       userId,
