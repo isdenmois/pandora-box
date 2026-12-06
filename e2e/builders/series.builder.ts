@@ -1,4 +1,4 @@
-import type { Page } from 'playwright/test'
+import type { Page } from '@playwright/test'
 import type { Series } from '../fixtures'
 import { SeriesMock } from '../mocks'
 

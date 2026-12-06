@@ -1,0 +1,12 @@
+{
+  "name": "@pandora/server",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.19",
+    "valibot": "1.5.0",
+    "wretch": "3.0.9"
+  }
+}

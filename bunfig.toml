@@ -1,2 +1,7 @@
 [install]
 exact = true
+
+# Bun 1.4 defaults to an isolated layout, which puts each workspace's packages under its own
+# `node_modules`. The Vite/Vitest configs stay at the repo root and import the client's build
+# tooling, so the store has to live in the root `node_modules` instead.
+linker = "hoisted"

@@ -6,10 +6,11 @@ Pandora Box — a personal media watchlist app (movies/series with tags, ratings
 
 ## Stack & layout
 
-Monorepo with two apps in one package (Bun-managed, `bun.lock`, exact versions via `bunfig.toml`):
+Bun **workspaces** monorepo: one `bun.lock` at the root, one manifest per app, exact versions via `bunfig.toml`.
 
-- `client/` — Vue 3 SPA (Pinia, vue-router, UnoCSS presetWind4, `hc` from `hono/client`, valibot). Layered (FSD-style): `app/` → `pages/` → `entities/` → `shared/` (add a `features/` layer once a user action is shared by more than one page slice). Dependencies point downward only.
-- `server/` — Bun + Hono API. Layered: `views/` (Hono controllers + valibot contracts, auth middleware) → `app/` (use-cases) → `domain/` (drizzle entities/schema, search-provider interface, session) ← `infra/` (db, env, repositories).
+- Root `package.json` — repo tooling only (biome, lefthook, typescript/vue-tsc, vitest/jsdom/testing-library, `@playwright/test`, drizzle-kit, `@tsconfig/node26`). Everything root-owned runs from the root: scripts, `vite.config.ts`, `vitest.config*.ts`, `playwright.config.ts`.
+- `client/package.json` — the Vue 3 SPA. Layered (FSD-style): `app/` → `pages/` → `entities/` → `shared/` (add a `features/` layer once a user action is shared by more than one page slice). Dependencies point downward only. Its `dependencies` hold the runtime stack (vue, pinia, vue-router, UnoCSS presetWind4, `hc` from `hono/client`, valibot) **and the build tooling** (vite, unocss, `@vitejs/plugin-vue`, `@vue/tsconfig`), because the client image installs `--production` only.
+- `server/package.json` — the Bun + Hono API's runtime deps: `hono`, `valibot`, `drizzle-orm`, `wretch`. Layered: `views/` (Hono controllers + valibot contracts, auth middleware) → `app/` (use-cases) → `domain/` (drizzle entities/schema, search-provider interface, session) ← `infra/` (db, env, repositories).
 - `e2e/` — Playwright browser tests (`builders/`, `fixtures/`, `mocks/`, `page-objects/`, `tests/`).
 - `server/e2e/` — server HTTP e2e, run by `test:server`: real requests through `app.request` against a migrated `:memory:` database.
 - `drizzle/` — generated SQL migrations. `data/` — local SQLite db. `public/` — static assets.
@@ -17,6 +18,7 @@ Monorepo with two apps in one package (Bun-managed, `bun.lock`, exact versions v
 ## Commands
 
 ```sh
+bun install          # installs every workspace into a hoisted root node_modules
 bun run dev          # vite dev server (client) on :5173, proxies /api → :3000
 bun run server       # API server with --watch on :3000
 npm run lint         # biome check .   (npm, not bun, for scripts)
@@ -132,5 +134,11 @@ Private-only game library, designed in [`doc/games.md`](doc/games.md).
 ## Deployment
 
 `docker-compose.yml` runs two services: `api` (Bun, SQLite volume at `/data`, posters at `/data/images` via `IMAGE_DIR`) and `webapp` (nginx serving `dist/`, proxying `/api/` to the api service via `client/nginx.conf` template with `$PORT`/`$API_SERVER`). The webapp also mounts `./data/images` read-only at `/usr/share/nginx/html/images`, so nginx answers poster hits itself. Client image needs the `VITE_SEARCH_URL` build arg.
+
+Neither image ships `node_modules` (the API runtime copies only `build/` + `drizzle/`, the webapp `dist/` + `public/`), so the install stages are where the workspace split pays off:
+
+- `Dockerfile` installs `--filter ./server --production --omit=peer`: ~24 MB instead of ~387 MB. `--omit=peer` matters because `drizzle-orm` peers on `typescript` and `bun-types`, and `bun build` inlines everything the server imports.
+- `Dockerfile.client` installs `--filter ./client --production --omit=peer`: ~89 MB instead of ~387 MB. That is why vite, unocss, `@vitejs/plugin-vue` and `@vue/tsconfig` sit in `client`'s `dependencies` rather than `devDependencies`; test tooling stays root-owned and never enters the image.
+- Both copy `bunfig.toml` into the install stage: `linker = "hoisted"` is what lets the root `vite.config.ts` resolve client-owned packages.
 
 Local posters live in `data/images/`, which is gitignored and excluded from the Docker build context (`data/` in `.dockerignore`).

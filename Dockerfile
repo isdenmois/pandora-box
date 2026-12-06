@@ -1,11 +1,16 @@
 # install node_modules
 FROM oven/bun:1.4 AS modules
 WORKDIR /app
-COPY package.json .
-COPY bun.lock .
+# `bunfig.toml` carries `linker = "hoisted"`, which the root `vite.config.ts` relies on.
+COPY package.json bun.lock bunfig.toml ./
+COPY client/package.json client/
+COPY server/package.json server/
 
-# Mount Bun's cache directory
-RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
+# Only the server workspace, production deps only. `drizzle-orm` peers on `typescript` and
+# `bun-types`, and `bun build` inlines every dependency, so `--omit=peer` drops 35 MB the image
+# never uses.
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+  bun install --frozen-lockfile --filter ./server --production --omit=peer
 
 # build the files
 FROM oven/bun:1.4 AS builder
