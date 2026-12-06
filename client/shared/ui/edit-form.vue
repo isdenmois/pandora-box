@@ -163,57 +163,6 @@ const toRedownload = async () => {
         class="object-cover h-44 w-30 sm:h-60 sm:w-40 rounded-lg"
         :src="preview"
       />
-
-      <div class="field poster-field">
-        <div class="label">Poster</div>
-
-        <div class="tabs">
-          <button
-            type="button"
-            class="flat"
-            :class="{ active: mode === 'url' }"
-            :disabled="submitting || !!file"
-            @click="mode = 'url'"
-          >
-            URL
-          </button>
-          <button
-            type="button"
-            class="flat"
-            :class="{ active: mode === 'file' }"
-            :disabled="submitting"
-            @click="mode = 'file'"
-          >
-            Upload
-          </button>
-        </div>
-
-        <input
-          v-if="mode === 'url'"
-          type="text"
-          name="poster"
-          placeholder="Poster URL"
-          v-model="fields.poster"
-          :disabled="submitting"
-        >
-
-        <template v-else>
-          <input
-            ref="fileInput"
-            type="file"
-            name="posterFile"
-            aria-label="Poster file"
-            :accept="POSTER_ACCEPT"
-            :disabled="submitting"
-            @change="onFileChange"
-          >
-
-          <button v-if="file" type="button" class="flat" :disabled="submitting" @click="useUrl">Use URL instead</button>
-        </template>
-
-        <div v-for="error in errors?.nested?.poster" :key="error">{{ error }}</div>
-        <div v-if="fileError">{{ fileError }}</div>
-      </div>
     </div>
 
     <label class="field title">
@@ -275,6 +224,57 @@ const toRedownload = async () => {
       <label>Tags</label>
 
       <TagsInput :tags="tags" v-model="fields.tags" />
+    </div>
+
+    <div class="field poster-field">
+      <div class="label">Poster</div>
+
+      <div class="tabs">
+        <button
+          type="button"
+          class="flat"
+          :class="{ active: mode === 'url' }"
+          :disabled="submitting || !!file"
+          @click="mode = 'url'"
+        >
+          URL
+        </button>
+        <button
+          type="button"
+          class="flat"
+          :class="{ active: mode === 'file' }"
+          :disabled="submitting"
+          @click="mode = 'file'"
+        >
+          Upload
+        </button>
+      </div>
+
+      <input
+        v-if="mode === 'url'"
+        type="text"
+        name="poster"
+        placeholder="Poster URL"
+        v-model="fields.poster"
+        :disabled="submitting"
+      >
+
+      <template v-else>
+        <input
+          ref="fileInput"
+          type="file"
+          name="posterFile"
+          aria-label="Poster file"
+          :accept="POSTER_ACCEPT"
+          :disabled="submitting"
+          @change="onFileChange"
+        >
+
+        <button v-if="file" type="button" class="flat" :disabled="submitting" @click="useUrl">Use URL instead</button>
+      </template>
+
+      <div v-for="error in errors?.nested?.poster" :key="error">{{ error }}</div>
+      <div v-if="fileError">{{ fileError }}</div>
     </div>
 
     <button
