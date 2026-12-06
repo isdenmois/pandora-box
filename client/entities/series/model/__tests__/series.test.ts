@@ -254,6 +254,80 @@ describe('useSeries store', () => {
       seasonHistory: { '1': '2024-05-06', '2': '2024-02-02' },
     })
   })
+
+  it('setPrivate flips the row at once, but waits for the server to change the creator', async () => {
+    // arrange
+    let resolve!: (series: Series) => void
+    const pending = new Promise<Series>((done) => {
+      resolve = done
+    })
+    const patch = vi.spyOn(api.series, 'patch').mockReturnValue(pending)
+
+    const store = useSeries()
+    store.all = [makeSeries({ private: false, createdBy: 'user-1' })]
+
+    // act
+    const saving = store.setPrivate('series-1', true)
+
+    // assert
+    expect(store.all[0]?.private).toBe(true)
+    expect(store.all[0]?.createdBy).toBe('user-1')
+
+    // act
+    resolve(makeSeries({ private: true, createdBy: 'user-2' }))
+    await saving
+
+    // assert
+    expect(patch).toHaveBeenCalledExactlyOnceWith('series-1', { private: true })
+    expect(store.all[0]?.createdBy).toBe('user-2')
+    expect(store.all[0]?.private).toBe(true)
+  })
+
+  it('setPrivate writes the last click once the request in flight settles', async () => {
+    // arrange
+    let resolveFirst!: (series: Series) => void
+    const first = new Promise<Series>((done) => {
+      resolveFirst = done
+    })
+    const patch = vi
+      .spyOn(api.series, 'patch')
+      .mockReturnValueOnce(first)
+      .mockResolvedValueOnce(makeSeries({ private: false }))
+
+    const store = useSeries()
+    store.all = [makeSeries({ private: false })]
+
+    // act
+    const firstSave = store.setPrivate('series-1', true)
+    const secondSave = store.setPrivate('series-1', false)
+
+    // assert
+    expect(store.all[0]?.private).toBe(false)
+    expect(patch).toHaveBeenCalledTimes(1)
+
+    // act
+    resolveFirst(makeSeries({ private: true, createdBy: 'user-2' }))
+    await Promise.all([firstSave, secondSave])
+
+    // assert
+    expect(patch).toHaveBeenCalledTimes(2)
+    expect(patch).toHaveBeenLastCalledWith('series-1', { private: false })
+    expect(store.all[0]?.private).toBe(false)
+  })
+
+  it('setPrivate puts the row back without a message when the request fails', async () => {
+    // arrange
+    vi.spyOn(api.series, 'patch').mockRejectedValue(new Error('boom'))
+
+    const store = useSeries()
+    store.all = [makeSeries({ private: false })]
+
+    // act
+    await expect(store.setPrivate('series-1', true)).resolves.toBeUndefined()
+
+    // assert
+    expect(store.all[0]?.private).toBe(false)
+  })
 })
 
 describe('useSeries refreshData', () => {

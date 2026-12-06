@@ -27,5 +27,6 @@ const { execute: refresh, isLoading: isRefreshing } = useAsyncState(() => movies
     @seen="$emit('seen')"
     @refresh="refresh"
     @remove-view="movies.removeMovieView(id)"
+    @toggle-private="movies.setPrivate(id, $event)"
   />
 </template>

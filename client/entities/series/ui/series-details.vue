@@ -31,6 +31,7 @@ const updateSeason = (season: number) => {
     @update-season="updateSeason"
     @refresh="refresh"
     @remove-view="series.removeSeriesView(id)"
+    @toggle-private="series.setPrivate(id, $event)"
   >
     <slot />
   </Details>

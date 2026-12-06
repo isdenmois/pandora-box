@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatDate, getExternalUrl, isMobile, isOmdb, isOmdbString, searchLink, useUsers } from '@/shared/lib'
+import { formatDate, getExternalUrl, isMobile, isOmdb, isOmdbString, searchLink, useAuth, useUsers } from '@/shared/lib'
 import type { Movie, Series } from '../api'
 import Icon from './icon.vue'
 import { icons } from './icons'
@@ -15,12 +15,13 @@ interface Props {
 
 const { data } = defineProps<Props>()
 
-const emit = defineEmits(['updateSeason', 'removeView', 'seen', 'edit', 'refresh'])
+const emit = defineEmits(['updateSeason', 'removeView', 'seen', 'edit', 'refresh', 'togglePrivate'])
 
 const searchUrl = computed(() =>
   searchLink('season' in data && data.season ? `${data.title} ${data.season}` : data.title),
 )
 
+const { user } = useAuth()
 const users = useUsers()
 const creatorName = computed(() => users.nameFor(data.createdBy) ?? 'Unknown')
 const recommenderName = computed(() => users.nameFor(data.recommendedBy))
@@ -83,10 +84,17 @@ const canRefresh = computed(() => data.provider === 'omdb')
       </div>
     </div>
 
-    <div class="field">
+    <div class="field list">
       <div class="label">List</div>
 
-      <div>{{ data.private ? 'For Me' : 'Global' }}</div>
+      <button type="button" class="group primary mt-1 gap-3">
+        <span :class="{ active: !data.private }" @click="$emit('togglePrivate', false)">Global</span>
+        <span :class="{ active: data.private }" @click="$emit('togglePrivate', true)">For Me</span>
+      </button>
+
+      <div v-if="data.createdBy !== user?.id && !data.private" class="color-secondary text-s">
+        Making this For Me makes you the creator.
+      </div>
     </div>
 
     <label v-if="data.reason" class="field">

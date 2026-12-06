@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useMovies } from '@/entities/movie'
 import { useSeries } from '@/entities/series'
+import { api } from '@/shared/api'
 import DetailsDialog from '../details-dialog.vue'
 import { makeMovie, makeSeries } from './fixtures'
 
@@ -82,5 +83,42 @@ describe('details-dialog', () => {
     expect(screen.getByRole('heading', { name: 'Some Series' })).toBeInTheDocument()
     expect(screen.getByTestId('season-plus')).toBeInTheDocument()
     expect(screen.getByText('of 5')).toBeInTheDocument()
+  })
+
+  it('saves For Me from the movie details toggle', async () => {
+    // arrange
+    useMovies().all = [makeMovie({ id: 'm1', private: false, createdBy: 'user-1' })]
+    route.params = { type: 'movie', id: 'm1' }
+    const patch = vi
+      .spyOn(api.movie, 'patch')
+      .mockResolvedValue(makeMovie({ id: 'm1', private: true, createdBy: 'user-2' }))
+    render(DetailsDialog)
+    await flushPromises()
+
+    // act
+    await user.click(screen.getByText('For Me'))
+    await flushPromises()
+
+    // assert
+    expect(patch).toHaveBeenCalledExactlyOnceWith('m1', { private: true })
+    expect(useMovies().all[0]?.private).toBe(true)
+    expect(useMovies().all[0]?.createdBy).toBe('user-2')
+  })
+
+  it('saves Global from the series details toggle', async () => {
+    // arrange
+    useSeries().all = [makeSeries({ id: 's1', private: true })]
+    route.params = { type: 'series', id: 's1' }
+    const patch = vi.spyOn(api.series, 'patch').mockResolvedValue(makeSeries({ id: 's1', private: false }))
+    render(DetailsDialog)
+    await flushPromises()
+
+    // act
+    await user.click(screen.getByText('Global'))
+    await flushPromises()
+
+    // assert
+    expect(patch).toHaveBeenCalledExactlyOnceWith('s1', { private: false })
+    expect(useSeries().all[0]?.private).toBe(false)
   })
 })

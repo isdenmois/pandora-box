@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useUsers } from '@/shared/lib'
+import { useAuth, useUsers } from '@/shared/lib'
 import Details from '../details.vue'
 import { makeMovie, makeSeries } from './fixtures'
 
@@ -191,5 +191,62 @@ describe('details', () => {
 
     // assert
     expect(screen.getByText('Unknown')).toBeInTheDocument()
+  })
+
+  it('emits togglePrivate with true when For Me is clicked', async () => {
+    // arrange
+    const onTogglePrivate = vi.fn()
+    render(Details, { props: { data: makeMovie({ private: false }), onTogglePrivate } })
+
+    // act
+    await user.click(screen.getByText('For Me'))
+
+    // assert
+    expect(onTogglePrivate).toHaveBeenCalledExactlyOnceWith(true)
+  })
+
+  it('emits togglePrivate with false when Global is clicked', async () => {
+    // arrange
+    const onTogglePrivate = vi.fn()
+    render(Details, { props: { data: makeMovie({ private: true }), onTogglePrivate } })
+
+    // act
+    await user.click(screen.getByText('Global'))
+
+    // assert
+    expect(onTogglePrivate).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('warns that For Me makes you the creator on another users global row', () => {
+    // arrange
+    useAuth().setUser({ id: 'user-2', username: 'me', role: null })
+
+    // act
+    renderDetails({ createdBy: 'user-1', private: false })
+
+    // assert
+    expect(screen.getByText('Making this For Me makes you the creator.')).toBeInTheDocument()
+  })
+
+  it('keeps the creator warning off your own rows and private rows', () => {
+    // arrange
+    useAuth().setUser({ id: 'user-1', username: 'me', role: null })
+
+    // act
+    renderDetails({ createdBy: 'user-1', private: false })
+
+    // assert
+    expect(screen.queryByText('Making this For Me makes you the creator.')).not.toBeInTheDocument()
+  })
+
+  it('keeps the creator warning off another users private row', () => {
+    // arrange
+    useAuth().setUser({ id: 'user-2', username: 'me', role: null })
+
+    // act
+    renderDetails({ createdBy: 'user-1', private: true })
+
+    // assert
+    expect(screen.queryByText('Making this For Me makes you the creator.')).not.toBeInTheDocument()
   })
 })

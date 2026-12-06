@@ -7,6 +7,9 @@ export const useSeries = defineStore('series', () => {
   const all = ref<Series[]>([])
   const isLoading = shallowRef(false)
 
+  /** Clicks can outrun the network: one write per row, and only its latest target is sent. */
+  const privateWrites = new Map<string, { confirmed: boolean; target: boolean; running: boolean }>()
+
   return {
     all: all,
     isLoading: readonly(isLoading),
@@ -62,6 +65,43 @@ export const useSeries = defineStore('series', () => {
 
       if (existed) {
         Object.assign(existed, saved)
+      }
+    },
+
+    /** Flips the list at once; a refused write quietly puts the row back where the server has it. */
+    async setPrivate(id: string, value: boolean) {
+      const existed = all.value.find((item) => item.id === id)
+
+      if (!existed) {
+        return
+      }
+
+      const write = privateWrites.get(id) ?? { confirmed: existed.private, target: existed.private, running: false }
+
+      write.target = value
+      existed.private = value
+      privateWrites.set(id, write)
+
+      if (write.running) {
+        return
+      }
+
+      write.running = true
+
+      try {
+        while (write.confirmed !== write.target) {
+          const saved = await api.series.patch(id, { private: write.target })
+
+          write.confirmed = saved.private
+          // A claim is the server's call, so attribution follows its answer, not the click.
+          existed.createdBy = saved.createdBy
+          existed.recommendedBy = saved.recommendedBy
+        }
+      } catch {
+        existed.private = write.confirmed
+        write.target = write.confirmed
+      } finally {
+        write.running = false
       }
     },
 
