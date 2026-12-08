@@ -25,7 +25,7 @@ const { user } = useAuth()
 const users = useUsers()
 const isSeries = 'season' in data
 
-const recommenderOptions = computed(() => users.all.filter((option) => option.id !== data.createdBy))
+const recommenderOptions = computed(() => users.all.filter((u) => u.id !== user?.id))
 
 const mode = ref<'url' | 'file'>('url')
 const file = shallowRef<File | null>(null)
@@ -191,17 +191,24 @@ const toRedownload = async () => {
         <span :class="{ active: !fields.private }" @click="fields.private = false">Global</span>
         <span :class="{ active: fields.private }" @click="fields.private = true">For Me</span>
       </button>
-    </div>
 
-    <div v-if="data.createdBy !== user?.id && !fields.private" class="field color-secondary text-s">
-      Making this For Me makes you the creator.
+      <div v-if="data.createdBy !== user?.id && !fields.private" class="color-secondary text-s">
+        Making this For Me makes you the creator.
+      </div>
     </div>
 
     <div v-if="recommenderOptions.length" class="field">
       <div class="label">Recommended by</div>
 
       <button type="button" class="group primary mt-1 gap-3" :disabled="submitting">
-        <span :class="{ active: fields.recommendedBy === null }" @click="fields.recommendedBy = null">Me</span>
+        <span
+          :class="{
+            active: (fields.recommendedBy === null && data.createdBy === user?.id) || fields.recommendedBy === user?.id,
+          }"
+          @click="fields.recommendedBy = null"
+        >
+          Me
+        </span>
 
         <span
           v-for="option in recommenderOptions"

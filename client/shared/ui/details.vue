@@ -24,7 +24,7 @@ const searchUrl = computed(() =>
 const { user } = useAuth()
 const users = useUsers()
 const creatorName = computed(() => users.nameFor(data.createdBy) ?? 'Unknown')
-const recommenderName = computed(() => users.nameFor(data.recommendedBy))
+const recommenderName = computed(() => (data.recommendedBy === user?.id ? 'Me' : users.nameFor(data.recommendedBy)))
 const totalSeasons = computed(() => (isOmdb(data) && data.extra.totalSeasons ? +data.extra.totalSeasons : null))
 const season = ref('season' in data ? data.season || 1 : 1)
 const externalUrl = computed(() =>
