@@ -17,6 +17,7 @@ FROM oven/bun:1.4 AS builder
 WORKDIR /app
 COPY --from=modules /app/node_modules node_modules/
 COPY . .
+RUN bun run server:build
 
 # run the app
 FROM oven/bun:1.4
