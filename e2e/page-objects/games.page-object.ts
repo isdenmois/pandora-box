@@ -3,6 +3,14 @@ import type { Page } from '@playwright/test'
 export class GamesPageObject {
   constructor(private readonly page: Page) {}
 
+  get searchDialog() {
+    return this.page.getByTestId('dialog-game-search')
+  }
+
+  get addButton() {
+    return this.page.getByTestId('search-button')
+  }
+
   get detailsDialog() {
     return this.page.getByTestId('dialog-game-details')
   }

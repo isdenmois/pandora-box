@@ -1,5 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { Icon, icons } from '@/shared/ui'
+
+const route = useRoute()
+const addTo = computed(() => (route.path.startsWith('/games') ? '/games/search' : '/search'))
 </script>
 
 <template>
@@ -12,7 +17,7 @@ import { Icon, icons } from '@/shared/ui'
       <div class="mt-1">Home</div>
     </RouterLink>
 
-    <RouterLink class="nav-link plus not-link" to="/search" data-testid="search-button">
+    <RouterLink class="nav-link plus not-link" :to="addTo" aria-label="Add" data-testid="search-button">
       <div class="flex items-center justify-center icon">
         <Icon :size="40" :icon="icons.plus" />
       </div>

@@ -89,6 +89,5 @@ describe('games page', () => {
 
     // assert
     expect(screen.getByTestId('game-game-1').closest('a')).toHaveAttribute('href', '/games/details/game-1')
-    expect(screen.getByTestId('add-game')).toHaveAttribute('href', '/games/search')
   })
 })

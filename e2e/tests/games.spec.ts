@@ -48,6 +48,22 @@ test('games page', async ({ page }) => {
     await expect(gamesPageObject.game('1')).toBeVisible()
   })
 
+  await test.step('Open the game search from the navbar add button', async () => {
+    // act
+    await gamesPageObject.addButton.click()
+
+    // assert
+    await expect(page).toHaveURL('/games/search')
+    await expect(gamesPageObject.searchDialog).toBeVisible()
+
+    // act
+    await page.goBack()
+
+    // assert
+    await expect(page).toHaveURL('/games')
+    await expect(gamesPageObject.searchDialog).toBeHidden()
+  })
+
   await test.step('Open details and add a play', async () => {
     // act
     await gamesPageObject.game('1').click()

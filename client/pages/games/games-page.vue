@@ -47,10 +47,6 @@ onBeforeMount(() => {
     >
       Upcoming
     </button>
-
-    <RouterLink class="not-link" to="/games/search" aria-label="Add game" data-testid="add-game">
-      <Icon :size="32" :icon="icons.plusSquared" />
-    </RouterLink>
   </div>
 
   <div v-if="filters.genres.length" class="flex flex-wrap items-center gap-4 px-2 sm:pl-8 mt-2">
