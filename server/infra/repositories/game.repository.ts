@@ -24,6 +24,7 @@ export const gameRepository = {
       year: yearFor(data.released, data.year),
       id,
       createdBy: creatorId,
+      createdAt: new Date().toISOString(),
     }
 
     await db.insert(table.game).values(values)

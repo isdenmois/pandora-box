@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuth, useUsers } from '@/shared/lib'
+import { formatDate, useAuth, useUsers } from '@/shared/lib'
 import Details from '../details.vue'
 import { makeMovie, makeSeries } from './fixtures'
 
@@ -169,19 +169,16 @@ describe('details', () => {
     expect(screen.getByText('me')).toBeInTheDocument()
   })
 
-  it('shows the recommender when one is set', () => {
+  it('shows when the row was added', () => {
     // arrange
-    useUsers().all = [
-      { id: 'user-1', username: 'me' },
-      { id: 'user-2', username: 'other' },
-    ]
+    const createdAt = '2026-01-02T03:04:05.000Z'
 
     // act
-    renderDetails({ recommendedBy: 'user-2' })
+    renderDetails({ createdAt })
 
     // assert
-    expect(screen.getByText('Recommended by')).toBeInTheDocument()
-    expect(screen.getByText('other')).toBeInTheDocument()
+    expect(screen.getByText('Added on')).toBeInTheDocument()
+    expect(screen.getByText(formatDate(createdAt))).toBeInTheDocument()
   })
 
   it('falls back to Unknown when the creator is not in the directory', () => {

@@ -4,6 +4,7 @@ import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useGames } from '@/entities/game'
+import { formatDate } from '@/shared/lib'
 import DetailsDialog from '../details-dialog.vue'
 import { makeGame } from './fixtures'
 
@@ -41,6 +42,21 @@ describe('game details dialog', () => {
       'https://rawg.io/games/the-witcher-3-wild-hunt',
     )
     expect(screen.getByRole('button', { name: 'Played' })).toBeInTheDocument()
+  })
+
+  it('shows when the game was added', async () => {
+    // arrange
+    const createdAt = '2026-01-02T03:04:05.000Z'
+
+    // act
+    useGames().all = [makeGame({ id: 'g1', createdAt })]
+    route.params = { id: 'g1' }
+    render(DetailsDialog)
+    await flushPromises()
+
+    // assert
+    expect(screen.getByText('Added on')).toBeInTheDocument()
+    expect(screen.getByText(formatDate(createdAt))).toBeInTheDocument()
   })
 
   it('navigates to the edit and played routes', async () => {

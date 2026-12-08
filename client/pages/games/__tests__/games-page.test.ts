@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/vue'
 import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -33,6 +34,7 @@ const makeGame = (overrides: Partial<Game> = {}): Game => ({
   plays: null,
   tags: null,
   createdBy: 'user-1',
+  createdAt: '2026-01-02T03:04:05.000Z',
   extra: {},
   ...overrides,
 })
@@ -89,5 +91,22 @@ describe('games page', () => {
 
     // assert
     expect(screen.getByTestId('game-game-1').closest('a')).toHaveAttribute('href', '/games/details/game-1')
+  })
+
+  it('cycles the sort button through add date', async () => {
+    // arrange
+    vi.spyOn(api.games, 'getAll').mockResolvedValue([makeGame()])
+    const user = userEvent.setup()
+    renderPage()
+    await flushPromises()
+
+    // act
+    await user.click(screen.getByRole('button', { name: 'by rating' }))
+    await user.click(screen.getByRole('button', { name: 'by year' }))
+    await user.click(screen.getByRole('button', { name: 'by title' }))
+    await user.click(screen.getByRole('button', { name: 'by add date' }))
+
+    // assert
+    expect(screen.getByRole('button', { name: 'by rating' })).toBeInTheDocument()
   })
 })

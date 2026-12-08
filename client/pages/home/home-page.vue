@@ -101,14 +101,14 @@ onBeforeMount(() => {
 
   <div class="flex flex-wrap items-center gap-4 px-2 sm:pl-8">
     <button v-if="!home.seen" class="color-secondary" @click="home.toggleSort">
-      <template v-if="home.sort === 'rating' || home.sort === 'season'">
+      <template v-if="home.sort === 'rating' || home.sort === 'season' || home.sort === 'added'">
         <Icon :size="24" :icon="icons.sortDesc" />
       </template>
       <template v-else-if="home.sort === 'title'">
         <Icon :size="24" :icon="icons.sortAsc" />
       </template>
 
-      by {{ home.sort }}
+      by {{ home.sortLabel }}
     </button>
 
     <button

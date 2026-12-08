@@ -68,7 +68,6 @@ describe('import repository', () => {
       reason: 'why',
       createdBy: 'importer',
       private: true,
-      recommendedBy: null,
     })
     expect(row?.poster).toBe(`/images/${row?.id}.png`)
     expect(row?.posterSource).toBe('https://cdn.example.com/poster.png')

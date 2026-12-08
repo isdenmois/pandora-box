@@ -10,7 +10,6 @@ export function moviePayload(overrides: Record<string, unknown> = {}) {
     language: null,
     genre: null,
     reason: null,
-    recommendedBy: null,
     private: false,
     scheduled: null,
     tags: null,
@@ -23,7 +22,7 @@ export function seriesPayload(overrides: Record<string, unknown> = {}) {
   return { ...moviePayload(overrides), season: 1, ...overrides }
 }
 
-/** Games have no visibility or recommender; every row belongs to its creator. */
+/** Games have no visibility; every row belongs to its creator. */
 export function gamePayload(overrides: Record<string, unknown> = {}) {
   return {
     extId: '3498',

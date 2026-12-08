@@ -97,7 +97,6 @@ export const useMovies = defineStore('movies', () => {
           write.confirmed = saved.private
           // A claim is the server's call, so attribution follows its answer, not the click.
           existed.createdBy = saved.createdBy
-          existed.recommendedBy = saved.recommendedBy
         }
       } catch {
         existed.private = write.confirmed

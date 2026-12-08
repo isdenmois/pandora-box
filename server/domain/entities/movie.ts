@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { blob, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { user } from './user'
 
@@ -24,8 +25,8 @@ export const movie = sqliteTable(
     createdBy: text('created_by')
       .notNull()
       .references(() => user.id),
-    /** The account that recommended the title, if any. Metadata only; never affects visibility. */
-    recommendedBy: text('recommended_by').references(() => user.id, { onDelete: 'set null' }),
+    /** UTC ISO-8601 moment the row was added. Set from the server, never from the request body. */
+    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
     private: integer({ mode: 'boolean' }).notNull().default(false),
     scheduled: integer({ mode: 'number' }),
     tags: blob({ mode: 'json' }).$type<string[]>(),
@@ -52,14 +53,11 @@ export type MovieView = typeof movieView.$inferSelect
 /** Create payload: `poster` is the source URL, mapped to `posterSource` by the repository. */
 export type MovieCreate = Omit<
   Movie,
-  'id' | 'createdBy' | 'seen' | 'seenRating' | 'seenComment' | 'poster' | 'posterSource' | 'provider'
+  'id' | 'createdBy' | 'createdAt' | 'seen' | 'seenRating' | 'seenComment' | 'poster' | 'posterSource' | 'provider'
 > & {
   provider: 'omdb' | 'manual'
   poster: string | null
 }
-export type MovieUpdate = Pick<
-  Movie,
-  'title' | 'year' | 'rating' | 'reason' | 'recommendedBy' | 'private' | 'scheduled' | 'tags'
-> & {
+export type MovieUpdate = Pick<Movie, 'title' | 'year' | 'rating' | 'reason' | 'private' | 'scheduled' | 'tags'> & {
   poster?: string | null
 }

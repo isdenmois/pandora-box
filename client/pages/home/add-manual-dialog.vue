@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import * as v from 'valibot'
-import { computed, reactive } from 'vue'
+import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { flatten, useForm } from 'vue-standard-schema'
 import { useMovies } from '@/entities/movie'
 import { useSeries } from '@/entities/series'
-import { toNullable, toNumber, useAuth, useUsers } from '@/shared/lib'
+import { toNullable, toNumber } from '@/shared/lib'
 import { Dialog, ImageWithFallback, ScheduleToggler, SeasonToggler, TagsInput } from '@/shared/ui'
 import { useTags } from './model'
 
@@ -13,10 +13,6 @@ const router = useRouter()
 const movies = useMovies()
 const series = useSeries()
 const tags = useTags()
-const users = useUsers()
-const auth = useAuth()
-
-const recommenderOptions = computed(() => users.all.filter((user) => user.id !== auth.user?.id))
 
 const fields = reactive({
   type: 'movie',
@@ -26,7 +22,6 @@ const fields = reactive({
   poster: '',
   season: 1,
   reason: '',
-  recommendedBy: null as string | null,
   forMe: false,
   scheduled: null,
   tags: [],
@@ -42,7 +37,6 @@ const { form, submit, submitting, errors } = useForm({
     poster: v.nullable(v.pipe(v.string(), v.trim(), v.transform(toNullable))),
     season: v.nullable(v.number()),
     reason: v.pipe(v.string(), v.trim()),
-    recommendedBy: v.nullable(v.string()),
     forMe: v.boolean(),
     scheduled: v.nullable(v.number()),
     tags: v.nullable(v.array(v.string())),
@@ -114,23 +108,6 @@ const { form, submit, submitting, errors } = useForm({
 
             <ScheduleToggler v-model="fields.scheduled" />
           </label>
-        </div>
-
-        <div v-if="recommenderOptions.length" class="mt-4">
-          <div class="color-secondary text-s">Recommended by</div>
-
-          <button type="button" class="group primary mt-1 gap-3" :disabled="submitting">
-            <span :class="{ active: fields.recommendedBy === null }" @click="fields.recommendedBy = null">Me</span>
-
-            <span
-              v-for="user in recommenderOptions"
-              :key="user.id"
-              :class="{ active: fields.recommendedBy === user.id }"
-              @click="fields.recommendedBy = user.id"
-            >
-              {{ user.username }}
-            </span>
-          </button>
         </div>
 
         <div class="mt-4">

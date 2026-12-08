@@ -16,7 +16,6 @@ export const idBackfillRepository: IdBackfillStore = {
         .select({
           id: table.movie.id,
           createdBy: table.movie.createdBy,
-          recommendedBy: table.movie.recommendedBy,
           poster: table.movie.poster,
         })
         .from(table.movie),
@@ -24,7 +23,6 @@ export const idBackfillRepository: IdBackfillStore = {
         .select({
           id: table.series.id,
           createdBy: table.series.createdBy,
-          recommendedBy: table.series.recommendedBy,
           poster: table.series.poster,
         })
         .from(table.series),
@@ -54,14 +52,14 @@ export const idBackfillRepository: IdBackfillStore = {
 
       for (const row of changes.movies) {
         tx.update(table.movie)
-          .set({ id: row.to, createdBy: row.createdBy, recommendedBy: row.recommendedBy, poster: row.poster })
+          .set({ id: row.to, createdBy: row.createdBy, poster: row.poster })
           .where(eq(table.movie.id, row.from))
           .run()
       }
 
       for (const row of changes.series) {
         tx.update(table.series)
-          .set({ id: row.to, createdBy: row.createdBy, recommendedBy: row.recommendedBy, poster: row.poster })
+          .set({ id: row.to, createdBy: row.createdBy, poster: row.poster })
           .where(eq(table.series.id, row.from))
           .run()
       }

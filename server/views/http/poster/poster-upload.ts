@@ -13,8 +13,6 @@ export interface PosterUploadOptions<Row, Fields> {
   parseFields: (raw: string) => Fields | null
   /** Private rows are invisible to everyone but their creator; answer 404 when this fails. */
   authorize?: (id: string, userId: string) => Promise<boolean>
-  /** Field-level validation that the contract cannot express, e.g. a recommender id. */
-  validateFields?: (id: string, fields: Fields) => Promise<boolean>
 }
 
 /** A `data` part that fails to parse or validate answers 422, like any other contract breach. */
@@ -53,10 +51,6 @@ export function createPosterUploadHandler<Row, Fields>(options: PosterUploadOpti
 
     if (options.authorize && !(await options.authorize(id, user.id))) {
       return notFound(c)
-    }
-
-    if (options.validateFields && !(await options.validateFields(id, fields))) {
-      return invalid(c, 'Invalid field')
     }
 
     const bytes = new Uint8Array(await form.file.arrayBuffer())

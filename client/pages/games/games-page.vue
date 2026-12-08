@@ -16,7 +16,7 @@ onBeforeMount(() => {
   <div class="surface p-3 sm:pl-10 sm:pt-6 sticky top-0 z-1 flex flex-wrap items-center gap-3">
     <button class="color-secondary gap-2" @click="filters.toggleSort">
       <Icon :size="24" :icon="filters.sort === 'title' ? icons.sortAsc : icons.sortDesc" />
-      by {{ filters.sort }}
+      by {{ filters.sortLabel }}
     </button>
 
     <label class="search flex-1">

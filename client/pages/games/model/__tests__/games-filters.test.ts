@@ -28,6 +28,7 @@ const makeGame = (overrides: Partial<Game> = {}): Game => ({
   plays: null,
   tags: null,
   createdBy: 'user-1',
+  createdAt: '2026-01-02T03:04:05.000Z',
   extra: {},
   ...overrides,
 })
@@ -81,7 +82,7 @@ describe('useGamesFilters store', () => {
     expect(store.games.map((game) => game.id)).toEqual(['rated', 'unknown'])
   })
 
-  it('cycles the sort rating → year → title → rating', () => {
+  it('cycles the sort rating → year → title → add date → rating', () => {
     // arrange
     const store = useGamesFilters()
 
@@ -92,7 +93,29 @@ describe('useGamesFilters store', () => {
     store.toggleSort()
     expect(store.sort).toBe('title')
     store.toggleSort()
+    expect(store.sort).toBe('added')
+    expect(store.sortLabel).toBe('add date')
+    store.toggleSort()
     expect(store.sort).toBe('rating')
+  })
+
+  it('sorts by add date newest first with the title as tie-breaker', () => {
+    // arrange
+    const older = makeGame({ id: 'older', title: 'Older', createdAt: '2024-01-01T00:00:00.000Z' })
+    const newer = makeGame({ id: 'newer', title: 'Newer', createdAt: '2024-01-03T00:00:00.000Z' })
+    const sameDayA = makeGame({ id: 'same-a', title: 'Alpha', createdAt: '2024-01-02T00:00:00.000Z' })
+    const sameDayB = makeGame({ id: 'same-b', title: 'Beta', createdAt: '2024-01-02T00:00:00.000Z' })
+    gamesMock.all = readonly([older, sameDayB, newer, sameDayA])
+    const store = useGamesFilters()
+
+    // act
+    store.toggleSort()
+    store.toggleSort()
+    store.toggleSort()
+
+    // assert
+    expect(store.sort).toBe('added')
+    expect(store.games.map((game) => game.id)).toEqual(['newer', 'same-a', 'same-b', 'older'])
   })
 
   it('sorts by year descending when selected', () => {

@@ -35,7 +35,7 @@ describe('movie repository', () => {
 
   it('transfers a global row to the user who makes it private', async () => {
     // arrange
-    const id = await insertMovie({ createdBy: 'creator', private: false, recommendedBy: 'editor' })
+    const id = await insertMovie({ createdBy: 'creator', private: false })
 
     // act
     const saved = await movieRepository.update(id, { private: true }, undefined, 'editor')
@@ -43,21 +43,18 @@ describe('movie repository', () => {
     // assert
     expect(saved?.createdBy).toBe('editor')
     expect(saved?.private).toBe(true)
-    // The claim made the recommender the creator, so the credit is dropped.
-    expect(saved?.recommendedBy).toBeNull()
     expect((await movieRepository.byId(id))?.createdBy).toBe('editor')
   })
 
-  it('keeps the owner and the recommender when the creator makes their own row private', async () => {
+  it('keeps the owner when the creator makes their own row private', async () => {
     // arrange
-    const id = await insertMovie({ createdBy: 'editor', private: false, recommendedBy: 'friend' })
+    const id = await insertMovie({ createdBy: 'editor', private: false })
 
     // act
     const saved = await movieRepository.update(id, { private: true }, undefined, 'editor')
 
     // assert
     expect(saved?.createdBy).toBe('editor')
-    expect(saved?.recommendedBy).toBe('friend')
   })
 
   it('localizes a new poster source and drops the stale file', async () => {
@@ -86,6 +83,39 @@ describe('movie repository', () => {
     expect(saved?.poster).toBe(`/images/${id}.png`)
     expect(saved?.posterSource).toBe(source)
     expect(posterRepository.remove).not.toHaveBeenCalled()
+  })
+
+  it('stamps createdAt on create and never changes it on update', async () => {
+    // arrange
+    const before = Date.now()
+    const created = await movieRepository.create(
+      {
+        extId: 'tt1',
+        provider: 'manual',
+        title: 'A Movie',
+        poster: null,
+        year: null,
+        rating: null,
+        language: null,
+        genre: null,
+        reason: null,
+        private: false,
+        scheduled: null,
+        tags: null,
+        extra: {},
+      },
+      'creator',
+    )
+
+    // assert
+    expect(Date.parse(created.createdAt)).toBeGreaterThanOrEqual(before)
+    expect(new Date(created.createdAt).toISOString()).toBe(created.createdAt)
+
+    // act
+    const saved = await movieRepository.update(created.id, { title: 'Renamed' })
+
+    // assert
+    expect(saved?.createdAt).toBe(created.createdAt)
   })
 
   it('deletes the row and its stored file', async () => {
@@ -146,14 +176,13 @@ describe('series repository', () => {
 
   it('applies the same claim rules as movies', async () => {
     // arrange
-    const id = await insertSeries({ createdBy: 'creator', private: false, recommendedBy: 'editor' })
+    const id = await insertSeries({ createdBy: 'creator', private: false })
 
     // act
     const saved = await seriesRepository.update(id, { private: true }, undefined, 'editor')
 
     // assert
     expect(saved?.createdBy).toBe('editor')
-    expect(saved?.recommendedBy).toBeNull()
   })
 
   it('stores the season and its history', async () => {

@@ -3,8 +3,8 @@ import { readonly, ref } from 'vue'
 import { api, type UserSummary } from '@/shared/api'
 
 /**
- * The user directory: id + username for attribution labels and the recommender picker. It is
- * loaded once after auth; an unresolved id falls back to "Unknown" instead of blocking a view.
+ * The user directory: id + username for attribution labels. It is loaded once after auth; an
+ * unresolved id falls back to "Unknown" instead of blocking a view.
  */
 export const useUsers = defineStore('users', () => {
   const all = ref<UserSummary[]>([])

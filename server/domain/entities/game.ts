@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { blob, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { user } from './user'
 
@@ -48,6 +49,8 @@ export const game = sqliteTable(
     createdBy: text('created_by')
       .notNull()
       .references(() => user.id),
+    /** UTC ISO-8601 moment the row was added. Set from the server, never from the request body. */
+    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
     /** `{ rawgRating, metacritic, slug }` for RAWG rows; free-form for manual ones. */
     extra: blob({ mode: 'json' }),
   },
@@ -63,7 +66,16 @@ export type Game = typeof game.$inferSelect
 /** Create payload: `poster` is the source URL, mapped to `posterSource` by the repository. */
 export type GameCreate = Omit<
   Game,
-  'id' | 'createdBy' | 'plays' | 'played' | 'playedRating' | 'playedComment' | 'poster' | 'posterSource' | 'provider'
+  | 'id'
+  | 'createdBy'
+  | 'createdAt'
+  | 'plays'
+  | 'played'
+  | 'playedRating'
+  | 'playedComment'
+  | 'poster'
+  | 'posterSource'
+  | 'provider'
 > & {
   provider: 'rawg' | 'manual'
   poster: string | null

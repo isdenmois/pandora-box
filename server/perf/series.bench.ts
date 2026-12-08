@@ -230,7 +230,7 @@ async function seed(rows: number) {
       foreignIds.add(id)
     }
 
-    return seriesRow({ id, index, createdBy, private: bucket !== 'global', viewerId: viewer.id, otherId: other.id })
+    return seriesRow({ id, index, createdBy, private: bucket !== 'global' })
   })
 
   for (let start = 0; start < values.length; start += INSERT_CHUNK) {
@@ -256,15 +256,11 @@ function seriesRow({
   index,
   createdBy,
   private: isPrivate,
-  viewerId,
-  otherId,
 }: {
   id: string
   index: number
   createdBy: string
   private: boolean
-  viewerId: string
-  otherId: string
 }): typeof table.series.$inferInsert {
   const tagCount = index % 6
 
@@ -286,7 +282,6 @@ function seriesRow({
     seenRating: index % 4 === 0 ? index % 11 : null,
     seenComment: index % 4 === 0 ? 'Benchmark comment' : null,
     createdBy,
-    recommendedBy: index % 5 === 0 ? (createdBy === viewerId ? otherId : viewerId) : null,
     private: isPrivate,
     scheduled: index % 4 === 0 ? 1 + (index % 10) : null,
     tags: tagCount ? Array.from({ length: tagCount }, (_, offset) => TAGS[(index + offset) % TAGS.length]) : null,

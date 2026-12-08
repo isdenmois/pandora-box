@@ -124,13 +124,11 @@ function planSharedRecords(
     const to = idFor(row.id, newId)
     result.ids.set(row.id, to)
     const createdBy = remapUser(row.createdBy)
-    const recommendedBy = row.recommendedBy ? remapUser(row.recommendedBy) : null
     const poster = planPoster(row.poster, { id: row.id, to, label }, plan)
-    const changed =
-      to !== row.id || createdBy !== row.createdBy || recommendedBy !== row.recommendedBy || poster !== row.poster
+    const changed = to !== row.id || createdBy !== row.createdBy || poster !== row.poster
 
     if (changed) {
-      result.changes.push({ from: row.id, to, createdBy, recommendedBy, poster })
+      result.changes.push({ from: row.id, to, createdBy, poster })
     }
   }
 
@@ -219,12 +217,10 @@ export function planIdBackfill(snapshot: IdSnapshot, newId: () => string): Backf
 
   for (const row of snapshot.movies) {
     warnAboutReferences(plan, knownUsers, row.createdBy, 'creator', 'movie')
-    warnAboutReferences(plan, knownUsers, row.recommendedBy, 'recommender', 'movie')
   }
 
   for (const row of snapshot.series) {
     warnAboutReferences(plan, knownUsers, row.createdBy, 'creator', 'series')
-    warnAboutReferences(plan, knownUsers, row.recommendedBy, 'recommender', 'series')
   }
 
   for (const row of snapshot.games) {

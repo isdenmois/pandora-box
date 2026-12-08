@@ -10,14 +10,22 @@ const year = (game: Game) => -(game.year || 0)
 const byRating = compare<Game>(rating, year, (game) => game.title)
 const byYear = compare<Game>(year, rating, (game) => game.title)
 const byTitle = compare<Game>((game) => game.title)
+const byAdded = compare<Game>(
+  (game) => (game.createdAt ? -Date.parse(game.createdAt) : Number.POSITIVE_INFINITY),
+  (game) => game.title,
+)
 
 const sorts = {
   rating: byRating,
   year: byYear,
   title: byTitle,
+  added: byAdded,
 }
 
 type Sort = keyof typeof sorts
+
+const sortOrder: Sort[] = ['rating', 'year', 'title', 'added']
+const sortLabels: Record<Sort, string> = { rating: 'rating', year: 'year', title: 'title', added: 'add date' }
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -61,6 +69,7 @@ export const useGamesFilters = defineStore('games-filters', () => {
     played: readonly(played),
     upcoming: readonly(upcoming),
     sort: readonly(sort),
+    sortLabel: computed(() => sortLabels[sort.value]),
     genres: computed(() =>
       [...new Set(games.all.flatMap((game) => game.genres ?? []))].sort((a, b) => a.localeCompare(b)),
     ),
@@ -69,7 +78,7 @@ export const useGamesFilters = defineStore('games-filters', () => {
     ),
     games: computed(() => games.all.filter(matches).sort(sorts[sort.value])),
     toggleSort() {
-      sort.value = sort.value === 'rating' ? 'year' : sort.value === 'year' ? 'title' : 'rating'
+      sort.value = sortOrder[(sortOrder.indexOf(sort.value) + 1) % sortOrder.length]
     },
     toggleGenre(value: string) {
       genre.value = genre.value === value ? null : value

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { blob, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { user } from './user'
 
@@ -26,8 +27,8 @@ export const series = sqliteTable(
     createdBy: text('created_by')
       .notNull()
       .references(() => user.id),
-    /** The account that recommended the title, if any. Metadata only; never affects visibility. */
-    recommendedBy: text('recommended_by').references(() => user.id, { onDelete: 'set null' }),
+    /** UTC ISO-8601 moment the row was added. Set from the server, never from the request body. */
+    createdAt: text('created_at').notNull().default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
     private: integer({ mode: 'boolean' }).notNull().default(false),
     scheduled: integer({ mode: 'number' }),
     tags: blob({ mode: 'json' }).$type<string[]>(),
@@ -56,6 +57,7 @@ export type SeriesCreate = Omit<
   Series,
   | 'id'
   | 'createdBy'
+  | 'createdAt'
   | 'seasonHistory'
   | 'seen'
   | 'seenRating'
@@ -71,7 +73,7 @@ export type SeriesCreate = Omit<
 }
 export type SeriesUpdate = Pick<
   Series,
-  'title' | 'seasonHistory' | 'year' | 'rating' | 'reason' | 'recommendedBy' | 'private' | 'scheduled' | 'tags'
+  'title' | 'seasonHistory' | 'year' | 'rating' | 'reason' | 'private' | 'scheduled' | 'tags'
 > & {
   /** The update contract keeps the season non-null, unlike the nullable column. */
   season?: number

@@ -13,7 +13,6 @@ vi.mock('@server/infra', () => ({
     getViews: vi.fn(),
   },
   posterRepository: { save: vi.fn(), remove: vi.fn() },
-  userRepository: { exists: vi.fn() },
 }))
 
 vi.mock('@server/views/auth', async () => {
@@ -27,14 +26,14 @@ vi.mock('@server/views/auth', async () => {
   }
 })
 
-const { seriesRepository, posterRepository, userRepository } = await import('@server/infra')
+const { seriesRepository, posterRepository } = await import('@server/infra')
 const { seriesController } = await import('../series.controller')
 
 const OWN_ROW = {
   id: 'series-1',
   title: 'Mine',
   createdBy: 'reader',
-  recommendedBy: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
   private: true,
   poster: null,
   posterSource: null,
@@ -54,7 +53,6 @@ const BODY = {
   language: null,
   genre: null,
   reason: null,
-  recommendedBy: null,
   private: false,
   scheduled: null,
   tags: null,
@@ -95,7 +93,6 @@ describe('series ownership rules', () => {
     vi.mocked(seriesRepository.getViews).mockResolvedValue([])
     vi.mocked(posterRepository.save).mockResolvedValue('series-1.png')
     vi.mocked(posterRepository.remove).mockResolvedValue()
-    vi.mocked(userRepository.exists).mockResolvedValue(true)
   })
 
   it('sets the creator from the session, never from the body', async () => {
@@ -115,27 +112,16 @@ describe('series ownership rules', () => {
     )
   })
 
-  it('rejects recommending yourself', async () => {
-    // arrange
-    // act
+  it('rejects a body that carries a recommender', async () => {
+    // arrange + act: the old field is ignored, not validated.
     const response = await handle(request('', 'POST', { ...BODY, recommendedBy: 'reader' }))
 
     // assert
-    expect(response.status).toBe(422)
-    expect(await response.json()).toEqual({ error: { code: 'validation', message: 'Unknown or invalid recommender' } })
-    expect(seriesRepository.create).not.toHaveBeenCalled()
-    expect(userRepository.exists).not.toHaveBeenCalled()
-  })
-
-  it('accepts a real other recommender', async () => {
-    // arrange
-    // act
-    const response = await handle(request('', 'POST', { ...BODY, recommendedBy: 'other' }))
-
-    // assert
     expect(response.status).toBe(200)
-    expect(userRepository.exists).toHaveBeenCalledExactlyOnceWith('other')
-    expect(seriesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ recommendedBy: 'other' }), 'reader')
+    expect(seriesRepository.create).toHaveBeenCalledWith(
+      expect.not.objectContaining({ recommendedBy: expect.anything() }),
+      'reader',
+    )
   })
 
   it('answers 404 when another user asks for a private row', async () => {
@@ -203,21 +189,6 @@ describe('series ownership rules', () => {
     // assert
     expect(response.status).toBe(200)
     expect(seriesRepository.update).toHaveBeenCalledExactlyOnceWith('series-2', { title: 'Fixed' }, undefined, 'reader')
-  })
-
-  it('validates the recommender on update', async () => {
-    // arrange
-    vi.mocked(seriesRepository.byId).mockResolvedValue(OTHER_GLOBAL as never)
-    vi.mocked(userRepository.exists).mockResolvedValue(false)
-
-    // act
-    const response = await handle(request('/series-2', 'PATCH', { recommendedBy: 'ghost' }))
-
-    // assert
-    expect(response.status).toBe(422)
-    expect(await response.json()).toEqual({ error: { code: 'validation', message: 'Unknown or invalid recommender' } })
-    expect(userRepository.exists).toHaveBeenCalledExactlyOnceWith('ghost')
-    expect(seriesRepository.update).not.toHaveBeenCalled()
   })
 
   it('passes season and season history through to the repository', async () => {

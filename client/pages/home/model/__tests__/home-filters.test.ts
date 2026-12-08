@@ -156,4 +156,42 @@ describe('useHome store', () => {
       expect(store.movies).toEqual([a, b, c, d])
     })
   })
+
+  describe('add date sort', () => {
+    const older = { title: 'older', createdAt: '2024-01-01T00:00:00.000Z' } as Movie
+    const newer = { title: 'newer', createdAt: '2024-01-03T00:00:00.000Z' } as Movie
+    const middle = { title: 'middle', createdAt: '2024-01-02T00:00:00.000Z' } as Movie
+
+    beforeEach(() => {
+      moviesMock.all = readonly([older, newer, middle])
+    })
+
+    it('should cycle to add date after rating and put the newest first', () => {
+      // arrange
+      const store = useHome()
+
+      // act
+      store.toggleSort()
+      store.toggleSort()
+      store.toggleSort()
+
+      // assert
+      expect(store.sort).toBe('added')
+      expect(store.movies).toEqual([newer, middle, older])
+    })
+
+    it('should cycle back to season after add date', () => {
+      // arrange
+      const store = useHome()
+
+      // act
+      store.toggleSort()
+      store.toggleSort()
+      store.toggleSort()
+      store.toggleSort()
+
+      // assert
+      expect(store.sort).toBe('season')
+    })
+  })
 })

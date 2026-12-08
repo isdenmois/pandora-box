@@ -9,8 +9,8 @@ import Navbar from './ui/navbar.vue'
 const { isLoggedIn, initialized } = storeToRefs(useAuth())
 const users = useUsers()
 
-// The directory powers every attribution label and the recommender picker. Load it as soon as a
-// session exists, including after a login that happens without remounting the app.
+// The directory powers every attribution label. Load it as soon as a session exists, including
+// after a login that happens without remounting the app.
 watch(
   isLoggedIn,
   (loggedIn) => {

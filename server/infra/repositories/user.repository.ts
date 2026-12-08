@@ -16,7 +16,7 @@ export const userRepository = {
     return results[0]
   },
 
-  /** Names only; used by the recommender picker and attribution labels. */
+  /** Names only; used by attribution labels. */
   async list(): Promise<UserSummary[]> {
     return await db
       .select({ id: table.user.id, username: table.user.username })

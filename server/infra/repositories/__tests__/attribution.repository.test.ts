@@ -26,20 +26,6 @@ describe('attribution reassign', () => {
     expect((await attributionRepository.getGlobal()).series[0]?.createdBy).toBe('new')
   })
 
-  it('drops a recommendation that would point at the new creator', async () => {
-    // arrange
-    const movieId = await insertMovie({ createdBy: 'old', recommendedBy: 'new', private: false })
-    const seriesId = await insertSeries({ createdBy: 'old', recommendedBy: 'new', private: false })
-
-    // act
-    await attributionRepository.reassign({ movies: [movieId], series: [seriesId], createdBy: 'new' })
-
-    // assert
-    const { movies, series } = await attributionRepository.getGlobal()
-    expect(movies[0]?.recommendedBy).toBeNull()
-    expect(series[0]?.recommendedBy).toBeNull()
-  })
-
   it('ignores duplicate ids', async () => {
     // arrange
     const movieId = await insertMovie({ createdBy: 'old', private: false })

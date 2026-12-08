@@ -10,7 +10,7 @@ export const movieRepository = {
   async create(data: MovieCreate, creatorId: string): Promise<Movie> {
     const id = newId()
     const poster = posterFieldsFor(id, data.poster)
-    const values = { ...data, ...poster, id, createdBy: creatorId }
+    const values = { ...data, ...poster, id, createdBy: creatorId, createdAt: new Date().toISOString() }
 
     await db.insert(table.movie).values(values)
 

@@ -16,7 +16,7 @@ describe.each(resources)('server e2e: $name access rules', ({ path, create }) =>
   it('drops unknown patch fields instead of writing them', async () => {
     // arrange
     const alice = await seedSession('alice')
-    const created = await request<{ id: string }>({
+    const created = await request<{ id: string; createdAt: string }>({
       method: 'POST',
       path,
       cookie: alice.cookie,
@@ -25,18 +25,36 @@ describe.each(resources)('server e2e: $name access rules', ({ path, create }) =>
 
     // act
     // The repository spreads the validated body into drizzle's `.set()`, so a contract that keeps
-    // unknown keys would let a client write any column — `createdBy` included.
-    const patched = await request<{ title: string; createdBy: string }>({
+    // unknown keys would let a client write any column — `createdBy` and `createdAt` included.
+    const patched = await request<{ title: string; createdBy: string; createdAt: string }>({
       method: 'PATCH',
       path: `${path}/${created.body.id}`,
       cookie: alice.cookie,
-      body: { title: 'Renamed', createdBy: 'someone-else', notAColumn: 'x' },
+      body: { title: 'Renamed', createdBy: 'someone-else', createdAt: '2000-01-01T00:00:00.000Z', notAColumn: 'x' },
     })
 
     // assert
     expect(patched.status).toBe(200)
     expect(patched.body.title).toBe('Renamed')
     expect(patched.body.createdBy).toBe(alice.id)
+    expect(patched.body.createdAt).toBe(created.body.createdAt)
+  })
+
+  it('stamps createdAt on create with an ISO UTC moment', async () => {
+    // arrange
+    const alice = await seedSession('alice')
+
+    // act
+    const response = await request<{ createdAt: string }>({
+      method: 'POST',
+      path,
+      cookie: alice.cookie,
+      body: create(),
+    })
+
+    // assert
+    expect(response.status).toBe(200)
+    expect(new Date(response.body.createdAt).toISOString()).toBe(response.body.createdAt)
   })
 
   it('routes /views as a static path rather than as an id', async () => {
@@ -339,37 +357,5 @@ describe.each(resources)('server e2e: $name access rules', ({ path, create }) =>
     expect(removed.status).toBe(200)
     expect(bobViews.body).toEqual([])
     expect(readAsBob.body.seen).toBeNull()
-  })
-
-  it('rejects recommending yourself', async () => {
-    // arrange
-    const alice = await seedSession('alice')
-
-    // act
-    const response = await request({
-      method: 'POST',
-      path,
-      cookie: alice.cookie,
-      body: create({ recommendedBy: alice.id }),
-    })
-
-    // assert
-    expect(response.status).toBe(422)
-  })
-
-  it('rejects recommending someone who does not exist', async () => {
-    // arrange
-    const alice = await seedSession('alice')
-
-    // act
-    const response = await request({
-      method: 'POST',
-      path,
-      cookie: alice.cookie,
-      body: create({ recommendedBy: 'ghost' }),
-    })
-
-    // assert
-    expect(response.status).toBe(422)
   })
 })

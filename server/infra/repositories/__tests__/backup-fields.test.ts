@@ -15,8 +15,22 @@ describe('backup row normalization', () => {
     const row = normalizeRow('movie', OLD_ROW, 'admin-id')
 
     // assert
-    expect(row).toMatchObject({ createdBy: 'user-1', recommendedBy: null, private: false })
+    expect(row).toMatchObject({ createdBy: 'user-1', private: false })
+    expect(row).not.toHaveProperty('recommendedBy')
     expect(row).not.toHaveProperty('userId')
+  })
+
+  it('strips a retired recommender and keeps a createdAt from a new backup', () => {
+    // arrange
+    const row = normalizeRow(
+      'movie',
+      { ...OLD_ROW, recommendedBy: 'user-2', createdAt: '2025-06-01T10:20:30.400Z' },
+      'admin-id',
+    )
+
+    // assert
+    expect(row).not.toHaveProperty('recommendedBy')
+    expect(row).toMatchObject({ createdAt: '2025-06-01T10:20:30.400Z' })
   })
 
   it('assigns an ownerless row to the fallback creator', () => {

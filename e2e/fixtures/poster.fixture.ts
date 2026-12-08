@@ -14,7 +14,7 @@ export const posterMovie = {
   genre: 'Drama',
   reason: null,
   createdBy: 'user-1',
-  recommendedBy: null,
+  createdAt: '2026-01-02T03:04:05.000Z',
   private: false,
   scheduled: null,
   tags: null,

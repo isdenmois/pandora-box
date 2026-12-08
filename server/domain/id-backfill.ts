@@ -11,7 +11,6 @@ export interface ViewRecord {
 export interface SharedRecord {
   id: string
   createdBy: string
-  recommendedBy: string | null
   poster: string | null
 }
 
@@ -46,7 +45,6 @@ export interface RecordChange {
   from: string
   to: string
   createdBy: string
-  recommendedBy: string | null
   poster: string | null
 }
 

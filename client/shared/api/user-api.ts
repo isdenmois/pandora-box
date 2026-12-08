@@ -18,6 +18,6 @@ export interface User {
 
 export const user = {
   current: async () => unwrap(await v1.current.$get()),
-  /** Public directory: names only, for attribution labels and the recommender picker. */
+  /** Public directory: names only, for attribution labels. */
   list: async () => unwrap(await v1.index.$get()),
 }

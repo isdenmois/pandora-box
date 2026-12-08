@@ -84,9 +84,24 @@ describe('backup restore', () => {
       createdBy: 'legacy-user',
       poster: '/images/movie-1.png',
       posterSource: 'https://cdn.example.com/poster.png',
-      recommendedBy: null,
       private: false,
     })
+    expect(row?.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  })
+
+  it('keeps createdAt from a backup taken by the new version', async () => {
+    // arrange
+    const createdAt = '2025-06-01T10:20:30.400Z'
+    const data = backup({
+      user: [admin],
+      movie: [{ id: 'movie-1', title: 'Restored', createdBy: 'admin-1', private: false, createdAt }],
+    })
+
+    // act
+    await backupRepository.restore(data)
+
+    // assert
+    expect((await movieRepository.byId('movie-1'))?.createdAt).toBe(createdAt)
   })
 
   it('assigns an ownerless row to the first admin in the backup', async () => {
@@ -148,7 +163,7 @@ describe('backup restore', () => {
       poster: '/images/game-1.webp',
       posterSource: 'https://cdn.example.com/game.webp',
     })
+    expect(row?.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
     expect(row).not.toHaveProperty('private')
-    expect(row).not.toHaveProperty('recommendedBy')
   })
 })

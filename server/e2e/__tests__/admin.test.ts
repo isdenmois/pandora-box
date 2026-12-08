@@ -221,34 +221,6 @@ describe('server e2e: admin', () => {
       expect(read.body.createdBy).toBe(bob.id)
     })
 
-    it('clears a recommendation that would credit the new creator', async () => {
-      // arrange
-      const admin = await seedSession('root', { role: 'admin' })
-      const alice = await seedSession('alice')
-      const bob = await seedSession('bob')
-      const movie = await request<{ id: string }>({
-        method: 'POST',
-        path: '/v1/movie',
-        cookie: alice.cookie,
-        body: moviePayload({ private: false, recommendedBy: bob.id }),
-      })
-
-      // act
-      await request({
-        method: 'PATCH',
-        path: '/v1/admin/attribution',
-        cookie: admin.cookie,
-        body: { movies: [movie.body.id], createdBy: bob.id },
-      })
-      const read = await request<{ recommendedBy: string | null }>({
-        path: `/v1/movie/${movie.body.id}`,
-        cookie: bob.cookie,
-      })
-
-      // assert
-      expect(read.body.recommendedBy).toBeNull()
-    })
-
     it('refuses a batch that names a private row and changes nothing', async () => {
       // arrange
       const admin = await seedSession('root', { role: 'admin' })

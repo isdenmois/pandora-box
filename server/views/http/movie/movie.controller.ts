@@ -1,9 +1,8 @@
-import { isValidRecommender } from '@server/app'
 import { canAccess } from '@server/domain'
 import { env, movieRepository, posterRepository } from '@server/infra'
 import { type AppEnv, requireAuth } from '@server/views/auth'
 import { Hono } from 'hono'
-import { invalid, notFound } from '../error'
+import { notFound } from '../error'
 import { createPosterUploadHandler, parseJsonPart } from '../poster/poster-upload'
 import { posterUploadBody } from '../poster/poster-upload.contract'
 import { vform, vjson } from '../validate'
@@ -17,15 +16,6 @@ const uploadPoster = createPosterUploadHandler({
     const row = await movieRepository.byId(id)
 
     return !!row && canAccess(row, userId)
-  },
-  async validateFields(id, fields) {
-    if (fields.recommendedBy === undefined) {
-      return true
-    }
-
-    const row = await movieRepository.byId(id)
-
-    return !!row && (await isValidRecommender(fields.recommendedBy, row.createdBy))
   },
 })
 
@@ -45,10 +35,6 @@ export const movieController = new Hono<AppEnv>()
     const body = c.req.valid('json')
     const user = c.get('user')
 
-    if (!(await isValidRecommender(body.recommendedBy, user.id))) {
-      return invalid(c, 'Unknown or invalid recommender')
-    }
-
     return c.json(await movieRepository.create(body, user.id), 200)
   })
   .get('/:id', async (c) => {
@@ -66,10 +52,6 @@ export const movieController = new Hono<AppEnv>()
 
     if (!row) {
       return notFound(c)
-    }
-
-    if (body.recommendedBy !== undefined && !(await isValidRecommender(body.recommendedBy, row.createdBy))) {
-      return invalid(c, 'Unknown or invalid recommender')
     }
 
     const updated = await movieRepository.update(id, body, undefined, user.id)

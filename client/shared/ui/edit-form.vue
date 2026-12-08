@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import * as v from 'valibot'
-import { computed, onBeforeUnmount, reactive, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, reactive, ref, shallowRef } from 'vue'
 import { flatten, useForm } from 'vue-standard-schema'
 import type { Movie, Series } from '../api'
-import { POSTER_ACCEPT, posterFileError, useAuth, useUsers } from '../lib'
+import { POSTER_ACCEPT, posterFileError, useAuth } from '../lib'
 import { useConfirm } from './confirm'
 import ImageWithFallback from './image-with-fallback.vue'
 import ScheduleToggler from './schedule-toggler.vue'
@@ -22,10 +22,7 @@ const { data } = defineProps<Props>()
 const emit = defineEmits(['save', 'delete', 'redownload'])
 const confirm = useConfirm()
 const { user } = useAuth()
-const users = useUsers()
 const isSeries = 'season' in data
-
-const recommenderOptions = computed(() => users.all.filter((u) => u.id !== user?.id))
 
 const mode = ref<'url' | 'file'>('url')
 const file = shallowRef<File | null>(null)
@@ -88,7 +85,6 @@ const fields = reactive({
   title: data.title,
   season: 'season' in data ? data.season || 0 : 0,
   reason: data.reason,
-  recommendedBy: data.recommendedBy,
   private: data.private,
   scheduled: data.scheduled,
   tags: data.tags || [],
@@ -115,7 +111,6 @@ const { form, submit, submitting, errors } = useForm({
     title: v.pipe(v.string(), v.trim(), v.minLength(1, 'Title is required')),
     season: v.number(),
     reason: v.nullable(v.pipe(v.string(), v.trim())),
-    recommendedBy: v.nullable(v.string()),
     private: v.pipe(v.boolean()),
     scheduled: v.nullable(v.number()),
     tags: v.nullable(v.array(v.string())),
@@ -195,30 +190,6 @@ const toRedownload = async () => {
       <div v-if="data.createdBy !== user?.id && !fields.private" class="color-secondary text-s">
         Making this For Me makes you the creator.
       </div>
-    </div>
-
-    <div v-if="recommenderOptions.length" class="field">
-      <div class="label">Recommended by</div>
-
-      <button type="button" class="group primary mt-1 gap-3" :disabled="submitting">
-        <span
-          :class="{
-            active: fields.recommendedBy === null || fields.recommendedBy === user?.id,
-          }"
-          @click="fields.recommendedBy = null"
-        >
-          Me
-        </span>
-
-        <span
-          v-for="option in recommenderOptions"
-          :key="option.id"
-          :class="{ active: fields.recommendedBy === option.id }"
-          @click="fields.recommendedBy = option.id"
-        >
-          {{ option.username }}
-        </span>
-      </button>
     </div>
 
     <label class="field">

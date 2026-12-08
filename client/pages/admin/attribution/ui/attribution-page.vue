@@ -11,7 +11,6 @@ interface Row {
   id: string
   title: string
   createdBy: string
-  recommendedBy: string | null
 }
 
 const confirm = useConfirm()
@@ -34,14 +33,12 @@ const rows = computed<Row[]>(() => [
     id: movie.id,
     title: movie.title,
     createdBy: movie.createdBy,
-    recommendedBy: movie.recommendedBy,
   })),
   ...data.value.series.map((show) => ({
     type: 'series' as const,
     id: show.id,
     title: show.title,
     createdBy: show.createdBy,
-    recommendedBy: show.recommendedBy,
   })),
 ])
 
@@ -63,7 +60,6 @@ const allSelected = computed(
 )
 
 const creatorName = (id: string) => users.nameFor(id) ?? 'Unknown'
-const recommenderName = (id: string | null) => users.nameFor(id) ?? ''
 
 const load = async () => {
   try {
@@ -224,10 +220,7 @@ onMounted(load)
 
       <div class="flex-1 min-w-48">
         <div>{{ row.title }}</div>
-        <div class="text-s color-secondary">
-          {{ row.type }} · added by {{ creatorName(row.createdBy) }}
-          <template v-if="row.recommendedBy"> · recommended by {{ recommenderName(row.recommendedBy) }}</template>
-        </div>
+        <div class="text-s color-secondary">{{ row.type }} · added by {{ creatorName(row.createdBy) }}</div>
       </div>
 
       <label class="field">

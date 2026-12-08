@@ -19,8 +19,9 @@ export const mockRest = <T>(page: Page, url: string, json: T[]) => {
       const data = {
         ...route.request().postDataJSON(),
         id: String(id++),
-        // The real server fills this from the session.
+        // The real server fills these from the session and the clock.
         createdBy: 'user-1',
+        createdAt: new Date().toISOString(),
       }
 
       json.push(data)

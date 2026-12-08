@@ -145,6 +145,12 @@ describe('home-page', () => {
     await user.click(screen.getByRole('button', { name: 'by rating' }))
 
     // assert
+    expect(screen.getByRole('button', { name: 'by add date' })).toBeInTheDocument()
+
+    // act
+    await user.click(screen.getByRole('button', { name: 'by add date' }))
+
+    // assert
     expect(screen.getByRole('button', { name: 'by season' })).toBeInTheDocument()
   })
 

@@ -31,6 +31,9 @@ describe('game repository', () => {
   })
 
   it('creates a row for the session user, localizes the poster and derives the year', async () => {
+    // arrange
+    const before = Date.now()
+
     // act
     const created = await gameRepository.create(gameCreate({ year: 1999 }), 'creator')
 
@@ -44,6 +47,19 @@ describe('game repository', () => {
       year: 2013,
       plays: null,
     })
+    expect(Date.parse(created.createdAt)).toBeGreaterThanOrEqual(before)
+    expect(new Date(created.createdAt).toISOString()).toBe(created.createdAt)
+  })
+
+  it('never changes createdAt on update', async () => {
+    // arrange
+    const created = await gameRepository.create(gameCreate(), 'creator')
+
+    // act
+    const saved = await gameRepository.update(created.id, { title: 'Renamed' })
+
+    // assert
+    expect(saved?.createdAt).toBe(created.createdAt)
   })
 
   it('keeps a manual year when there is no release day', async () => {

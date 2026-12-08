@@ -35,7 +35,6 @@ async function seed() {
   const movieId = await seedMovie({
     id: 'movie-1',
     createdBy: 'user-a',
-    recommendedBy: 'user-b',
     poster: '/images/movie-1.jpg',
   })
   const seriesId = await seedSeries({ id: 'series-1', createdBy: 'user-b', poster: null })
@@ -109,7 +108,6 @@ describe('backfillIds', () => {
     const [movie] = await db.select().from(table.movie)
     expect(UUID_V7.test(movie?.id ?? '')).toBe(true)
     expect(movie?.createdBy).toBe(userA)
-    expect(movie?.recommendedBy).toBe(userB)
     expect(movie?.poster).toBe(`/images/${movie?.id}.jpg`)
 
     const [session] = await db.select().from(table.session)

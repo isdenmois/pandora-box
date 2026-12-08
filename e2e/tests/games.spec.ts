@@ -35,7 +35,7 @@ test('games page', async ({ page }) => {
     }
 
     const body = route.request().postDataJSON() as Partial<Game>
-    const created = { ...body, id: '3', createdBy: 'user-1' } as Game
+    const created = { ...body, id: '3', createdBy: 'user-1', createdAt: new Date().toISOString() } as Game
     games.push(created)
 
     return await route.fulfill({ json: created })

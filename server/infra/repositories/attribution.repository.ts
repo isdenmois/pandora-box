@@ -1,5 +1,5 @@
 import { table } from '@server/domain'
-import { and, eq, inArray } from 'drizzle-orm'
+import { inArray } from 'drizzle-orm'
 import { db } from '../db'
 import { movieRepository } from './movie.repository'
 import { seriesRepository } from './series.repository'
@@ -59,19 +59,10 @@ export const attributionRepository = {
       }
 
       if (movieIds.length) {
-        // A user cannot recommend a row they created themselves; drop the stale credit.
-        tx.update(table.movie)
-          .set({ recommendedBy: null })
-          .where(and(inArray(table.movie.id, movieIds), eq(table.movie.recommendedBy, createdBy)))
-          .run()
         tx.update(table.movie).set({ createdBy }).where(inArray(table.movie.id, movieIds)).run()
       }
 
       if (seriesIds.length) {
-        tx.update(table.series)
-          .set({ recommendedBy: null })
-          .where(and(inArray(table.series.id, seriesIds), eq(table.series.recommendedBy, createdBy)))
-          .run()
         tx.update(table.series).set({ createdBy }).where(inArray(table.series.id, seriesIds)).run()
       }
 

@@ -24,7 +24,6 @@ const searchUrl = computed(() =>
 const { user } = useAuth()
 const users = useUsers()
 const creatorName = computed(() => users.nameFor(data.createdBy) ?? 'Unknown')
-const recommenderName = computed(() => (data.recommendedBy === user?.id ? 'Me' : users.nameFor(data.recommendedBy)))
 const totalSeasons = computed(() => (isOmdb(data) && data.extra.totalSeasons ? +data.extra.totalSeasons : null))
 const season = ref('season' in data ? data.season || 1 : 1)
 const externalUrl = computed(() =>
@@ -114,12 +113,6 @@ const canRefresh = computed(() => data.provider === 'omdb')
       {{ creatorName }}
     </label>
 
-    <label v-if="data.recommendedBy" class="field">
-      <div class="label">Recommended by</div>
-
-      {{ recommenderName }}
-    </label>
-
     <label v-if="data.year" class="field">
       <div class="label">Year</div>
 
@@ -151,6 +144,12 @@ const canRefresh = computed(() => data.provider === 'omdb')
         <div class="label">Director</div>
 
         {{ data.extra.Director }}
+      </label>
+
+      <label class="field">
+        <div class="label">Added on</div>
+
+        {{ formatDate(data.createdAt) }}
       </label>
     </template>
 

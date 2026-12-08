@@ -13,7 +13,6 @@ vi.mock('@server/infra', () => ({
     getViews: vi.fn(),
   },
   posterRepository: { save: vi.fn(), remove: vi.fn() },
-  userRepository: { exists: vi.fn() },
 }))
 
 vi.mock('@server/views/auth', async () => {
@@ -27,14 +26,14 @@ vi.mock('@server/views/auth', async () => {
   }
 })
 
-const { movieRepository, userRepository } = await import('@server/infra')
+const { movieRepository } = await import('@server/infra')
 const { movieController } = await import('../movie.controller')
 
 const OWN_ROW = {
   id: 'movie-1',
   title: 'Mine',
   createdBy: 'reader',
-  recommendedBy: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
   private: true,
   poster: null,
   posterSource: null,
@@ -52,7 +51,6 @@ const BODY = {
   language: null,
   genre: null,
   reason: null,
-  recommendedBy: null,
   private: false,
   scheduled: null,
   tags: null,
@@ -76,7 +74,6 @@ describe('movie ownership rules', () => {
     vi.mocked(movieRepository.update).mockResolvedValue(OWN_ROW as never)
     vi.mocked(movieRepository.delete).mockResolvedValue()
     vi.mocked(movieRepository.getAll).mockResolvedValue([])
-    vi.mocked(userRepository.exists).mockResolvedValue(true)
   })
 
   it('sets the creator from the session, never from the body', async () => {
@@ -91,23 +88,16 @@ describe('movie ownership rules', () => {
     )
   })
 
-  it('rejects recommending yourself', async () => {
-    // act
-    const response = await handle(request('', 'POST', { ...BODY, recommendedBy: 'reader' }))
-
-    // assert
-    expect(response.status).toBe(422)
-    expect(movieRepository.create).not.toHaveBeenCalled()
-    expect(userRepository.exists).not.toHaveBeenCalled()
-  })
-
-  it('accepts a real other recommender', async () => {
+  it('ignores a retired recommender field from an old client', async () => {
     // act
     const response = await handle(request('', 'POST', { ...BODY, recommendedBy: 'other' }))
 
     // assert
     expect(response.status).toBe(200)
-    expect(userRepository.exists).toHaveBeenCalledExactlyOnceWith('other')
+    expect(movieRepository.create).toHaveBeenCalledWith(
+      expect.not.objectContaining({ recommendedBy: expect.anything() }),
+      'reader',
+    )
   })
 
   it('answers 404 when another user asks for a private row', async () => {

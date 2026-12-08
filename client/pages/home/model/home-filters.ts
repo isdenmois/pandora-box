@@ -12,6 +12,10 @@ const bySeason = compare<Movie | Series>(
   (m) => -(m.rating || 0),
 )
 const byTitle = compare<Movie | Series>((m) => m.title)
+const byAdded = compare<Movie | Series>(
+  (m) => (m.createdAt ? -Date.parse(m.createdAt) : Number.POSITIVE_INFINITY),
+  (m) => m.title,
+)
 const bySchedule = compare<Movie | Series>(
   (m) => (m.scheduled && m.scheduled > 0 ? m.scheduled : Number.MAX_SAFE_INTEGER),
   (m) => m.title,
@@ -22,9 +26,13 @@ const sorts = {
   season: bySeason,
   title: byTitle,
   rating: byRating,
+  added: byAdded,
 }
 
 type Sort = keyof typeof sorts
+
+const sortOrder: Sort[] = ['season', 'title', 'rating', 'added']
+const sortLabels: Record<Sort, string> = { season: 'season', title: 'title', rating: 'rating', added: 'add date' }
 
 export const useHome = defineStore('home', () => {
   const movies = useMovies()
@@ -81,6 +89,7 @@ export const useHome = defineStore('home', () => {
   return {
     forMe: readonly(forMe),
     sort: readonly(sort),
+    sortLabel: computed(() => sortLabels[sort.value]),
     seen: readonly(seen),
     creator: readonly(creator),
     search,
@@ -98,13 +107,7 @@ export const useHome = defineStore('home', () => {
       }
     },
     toggleSort() {
-      if (sort.value === 'season') {
-        sort.value = 'title'
-      } else if (sort.value === 'title') {
-        sort.value = 'rating'
-      } else {
-        sort.value = 'season'
-      }
+      sort.value = sortOrder[(sortOrder.indexOf(sort.value) + 1) % sortOrder.length]
     },
     toggleSeen() {
       seen.value = !seen.value

@@ -9,6 +9,7 @@ interface GameRow {
   id: string
   title: string
   createdBy: string
+  createdAt: string
   rating: number | null
   plays: unknown[]
   played: string | null
@@ -38,12 +39,14 @@ describe('server e2e: game library', () => {
       method: 'POST',
       path: PATH,
       cookie: alice.cookie,
-      body: gamePayload({ createdBy: 'someone-else', rating: 8.9 }),
+      body: gamePayload({ createdBy: 'someone-else', createdAt: '2000-01-01T00:00:00.000Z', rating: 8.9 }),
     })
 
     // assert
     expect(created.status).toBe(200)
     expect(created.body.createdBy).toBe(alice.id)
+    expect(new Date(created.body.createdAt).toISOString()).toBe(created.body.createdAt)
+    expect(created.body.createdAt).not.toBe('2000-01-01T00:00:00.000Z')
     // The client seeds this from RAWG; the route stores it like any other rating.
     expect(created.body.rating).toBe(8.9)
   })

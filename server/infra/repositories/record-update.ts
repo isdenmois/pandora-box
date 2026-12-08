@@ -5,12 +5,11 @@ import { posterUpdateFor, type StoredPoster } from './poster-fields'
 export interface RecordUpdateData {
   poster?: string | null
   private?: boolean
-  recommendedBy?: string | null
   /** The remaining columns are opaque here; the contract validated them on the way in. */
   [column: string]: unknown
 }
 
-export type StoredRecord = StoredPoster & OwnedRecord & { recommendedBy: string | null }
+export type StoredRecord = StoredPoster & OwnedRecord
 
 export interface RecordUpdateResult {
   /** The columns to write; empty when the patch only replayed a local poster path. */
@@ -39,11 +38,6 @@ export function recordUpdateFor<T extends RecordUpdateData>(
 
   if (claimedBy) {
     values.createdBy = claimedBy
-
-    // A creator cannot recommend their own row; drop the credit if the claim created that state.
-    if ((values.recommendedBy ?? stored?.recommendedBy) === claimedBy) {
-      values.recommendedBy = null
-    }
   }
 
   if (filePoster) {

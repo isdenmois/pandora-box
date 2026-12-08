@@ -19,6 +19,7 @@ export const makeGame = (overrides: Partial<Game> = {}): Game => ({
   plays: null,
   tags: null,
   createdBy: 'user-1',
+  createdAt: '2026-01-02T03:04:05.000Z',
   extra: { slug: 'the-witcher-3-wild-hunt' },
   ...overrides,
 })

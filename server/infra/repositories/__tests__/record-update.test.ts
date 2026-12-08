@@ -6,7 +6,6 @@ const storedRecord = (overrides: Partial<StoredRecord> = {}): StoredRecord => ({
   posterSource: null,
   createdBy: 'creator',
   private: false,
-  recommendedBy: null,
   ...overrides,
 })
 
@@ -72,45 +71,6 @@ describe('recordUpdateFor', () => {
 
       // assert
       expect(values.createdBy).toBeUndefined()
-    })
-  })
-
-  describe('recommender after a claim', () => {
-    it('drops a recommender the patch would make the new creator', () => {
-      // arrange
-      const stored = storedRecord({ recommendedBy: 'someone-else' })
-      const data = { private: true, recommendedBy: 'editor' }
-
-      // act
-      const { values } = recordUpdateFor('record-1', data, stored, undefined, 'editor')
-
-      // assert
-      expect(values.createdBy).toBe('editor')
-      expect(values.recommendedBy).toBeNull()
-    })
-
-    it('drops the stored recommender when the patch omits it', () => {
-      // arrange
-      const stored = storedRecord({ recommendedBy: 'editor' })
-      const data = { private: true }
-
-      // act
-      const { values } = recordUpdateFor('record-1', data, stored, undefined, 'editor')
-
-      // assert
-      expect(values.recommendedBy).toBeNull()
-    })
-
-    it('keeps a recommender who is not the new creator', () => {
-      // arrange
-      const stored = storedRecord({ recommendedBy: 'someone-else' })
-      const data = { private: true }
-
-      // act
-      const { values } = recordUpdateFor('record-1', data, stored, undefined, 'editor')
-
-      // assert
-      expect(values.recommendedBy).toBeUndefined()
     })
   })
 

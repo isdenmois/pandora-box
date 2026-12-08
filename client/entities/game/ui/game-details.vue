@@ -88,6 +88,11 @@ const rawgUrl = computed(() => (slug.value ? `https://rawg.io/games/${slug.value
           <span v-for="tag of tags" :key="tag" class="chip">{{ tag }}</span>
         </div>
       </div>
+
+      <label class="field">
+        <div class="label">Added on</div>
+        {{ formatDate(data.createdAt) }}
+      </label>
     </div>
 
     <div v-if="plays.length" class="mt-4">
