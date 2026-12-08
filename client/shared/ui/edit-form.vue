@@ -203,7 +203,7 @@ const toRedownload = async () => {
       <button type="button" class="group primary mt-1 gap-3" :disabled="submitting">
         <span
           :class="{
-            active: (fields.recommendedBy === null && data.createdBy === user?.id) || fields.recommendedBy === user?.id,
+            active: fields.recommendedBy === null || fields.recommendedBy === user?.id,
           }"
           @click="fields.recommendedBy = null"
         >
