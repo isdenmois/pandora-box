@@ -142,3 +142,9 @@ Neither image ships `node_modules` (the API runtime copies only `build/` + `driz
 - Both copy `bunfig.toml` into the install stage: `linker = "hoisted"` is what lets the root `vite.config.ts` resolve client-owned packages.
 
 Local posters live in `data/images/`, which is gitignored and excluded from the Docker build context (`data/` in `.dockerignore`).
+
+<!-- hono-cli:start -->
+## Hono CLI
+
+- Verify changes with Hono CLI instead of a browser or curl: `bunx hono request <path>`, `bunx hono batch -` for flows. Run `bunx hono --help` first.
+<!-- hono-cli:end -->
