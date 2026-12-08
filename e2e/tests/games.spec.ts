@@ -11,6 +11,35 @@ test('games page', async ({ page }) => {
   await UserMock.mockCurrent(page)
   await UserMock.mockList(page)
   await GameMock.mockRest(page, games)
+  // RAWG search returns one item, and the create answers with a fresh id so the list can render it.
+  await page.route('**/api/v1/game/search*', (route) =>
+    route.fulfill({
+      json: [
+        {
+          rawgId: '3328',
+          slug: 'the-witcher-3-wild-hunt',
+          title: 'The Witcher 3: Wild Hunt',
+          released: '2015-05-18',
+          poster: 'https://media.rawg.io/witcher.jpg',
+          genres: ['Action', 'RPG'],
+          platforms: ['PC'],
+          rating: 4.66,
+          metacritic: 93,
+        },
+      ],
+    }),
+  )
+  await page.route('**/api/v1/game', async (route) => {
+    if (route.request().method() !== 'POST') {
+      return await route.fallback()
+    }
+
+    const body = route.request().postDataJSON() as Partial<Game>
+    const created = { ...body, id: '3', createdBy: 'user-1' } as Game
+    games.push(created)
+
+    return await route.fulfill({ json: created })
+  })
   // The API owns the play columns, so the stub mirrors what the server would store.
   await page.route('**/api/v1/game/*/play', async (route) => {
     const id = new URL(route.request().url()).pathname.split('/').at(-2)!
@@ -62,6 +91,29 @@ test('games page', async ({ page }) => {
     // assert
     await expect(page).toHaveURL('/games')
     await expect(gamesPageObject.searchDialog).toBeHidden()
+  })
+
+  await test.step('Add a game from RAWG search through the modal', async () => {
+    // act
+    await gamesPageObject.addButton.click()
+    await expect(page).toHaveURL('/games/search')
+
+    const searchInput = page.getByPlaceholder('Search RAWG by title...')
+    await searchInput.fill('witcher')
+    await searchInput.press('Enter')
+    await page.getByTestId('game-search-3328').click()
+
+    // assert
+    await expect(page).toHaveURL('/games/add')
+    const addDialog = page.getByTestId('dialog-game-add')
+    await expect(addDialog.getByPlaceholder('Title')).toHaveValue('The Witcher 3: Wild Hunt')
+
+    // act
+    await addDialog.getByRole('button', { name: 'Add' }).click()
+
+    // assert
+    await expect(page).toHaveURL('/games')
+    await expect(gamesPageObject.game('3')).toContainText('The Witcher 3: Wild Hunt')
   })
 
   await test.step('Open details and add a play', async () => {

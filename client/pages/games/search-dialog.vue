@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useGames } from '@/entities/game'
-import { api, type GameCreate, type GameSearchItem } from '@/shared/api'
-import { ApiError } from '@/shared/api/error'
+import { api, type GameSearchItem } from '@/shared/api'
 import { getMessage, vFocusOnMount } from '@/shared/lib'
 import { Dialog, Icon, Item, icons, Spinner } from '@/shared/ui'
-import { ratingFromRawg } from './model'
+import { useGameDraft } from './model'
 
 const router = useRouter()
-const games = useGames()
+const draft = useGameDraft()
 
 const query = ref('')
 const isSearching = ref(false)
 const result = ref<GameSearchItem[] | null>(null)
-const adding = ref<string | null>(null)
 const errorMessage = ref<string | null>(null)
 
 const search = async () => {
@@ -40,35 +37,10 @@ const search = async () => {
   }
 }
 
-/** A RAWG result already carries every field, so selecting one posts it directly. */
-const toCreate = (item: GameSearchItem): GameCreate => ({
-  extId: item.rawgId,
-  provider: 'rawg',
-  title: item.title,
-  poster: item.poster,
-  year: item.released ? Number(item.released.slice(0, 4)) : null,
-  released: item.released,
-  genres: item.genres,
-  platforms: item.platforms,
-  rating: ratingFromRawg(item),
-  reason: null,
-  tags: null,
-  extra: { rawgRating: item.rating, metacritic: item.metacritic, slug: item.slug },
-})
-
-const add = async (item: GameSearchItem) => {
-  adding.value = item.rawgId
-  errorMessage.value = null
-
-  try {
-    await games.create(toCreate(item))
-    router.replace('/games')
-  } catch (error) {
-    errorMessage.value =
-      error instanceof ApiError && error.code === 'conflict' ? 'Already in your library' : getMessage(error)
-  } finally {
-    adding.value = null
-  }
+/** The add dialog needs the whole result; the provider has no by-id lookup to fetch it again. */
+const add = (item: GameSearchItem) => {
+  draft.set(item)
+  router.push('/games/add')
 }
 </script>
 
@@ -103,13 +75,7 @@ const add = async (item: GameSearchItem) => {
 
     <ul v-if="result?.length" class="flex flex-col gap-4 px-4 pb-4">
       <li v-for="item in result" :key="item.rawgId">
-        <button
-          type="button"
-          class="w-full text-left"
-          :data-testid="`game-search-${item.rawgId}`"
-          :disabled="adding !== null"
-          @click="add(item)"
-        >
+        <button type="button" class="w-full text-left" :data-testid="`game-search-${item.rawgId}`" @click="add(item)">
           <Item
             :title="item.title"
             :description="[item.released?.slice(0, 4), item.genres[0]].filter(Boolean).join(' ⸱ ') || null"

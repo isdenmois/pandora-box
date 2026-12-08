@@ -68,9 +68,10 @@ describe('useGames store', () => {
     store.all = [existing]
 
     // act
-    await store.create({ title: 'New Game' } as unknown as GameCreate)
+    const saved = await store.create({ title: 'New Game' } as unknown as GameCreate)
 
     // assert
+    expect(saved).toEqual(created)
     expect(store.all).toEqual([existing, created])
   })
 

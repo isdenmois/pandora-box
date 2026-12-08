@@ -22,7 +22,8 @@ const router = createRouter({
       component: () => import('@/pages/games').then((m) => m.GamesPage),
       children: [
         { path: 'search', component: () => import('@/pages/games').then((m) => m.SearchDialog) },
-        { path: 'add/manual', component: () => import('@/pages/games').then((m) => m.AddManualDialog) },
+        { path: 'add/manual', component: () => import('@/pages/games').then((m) => m.AddDialog) },
+        { path: 'add', component: () => import('@/pages/games').then((m) => m.AddDialog) },
         { path: 'details/:id', component: () => import('@/pages/games').then((m) => m.DetailsDialog) },
         { path: 'edit/:id', component: () => import('@/pages/games').then((m) => m.EditDialog) },
         { path: 'played/:id', component: () => import('@/pages/games').then((m) => m.PlayedDialog) },

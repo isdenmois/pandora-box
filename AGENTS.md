@@ -114,7 +114,7 @@ failure is logged and does not fail the run.
 Private-only game library, designed in [`doc/games.md`](doc/games.md).
 
 - `game` rows are owner-scoped: there is no `private` column, `getAll` filters on `createdBy`, and every record route (poster upload and re-download included) answers `404` to another user, admins too.
-- Search is server-proxied RAWG behind `GameProvider`; `RAWG_IO_API_KEY` is optional and only `GET /api/v1/game/search` answers `503` without it. Selecting a result posts its fields directly, and manual rows carry `extId = null`.
+- Search is server-proxied RAWG behind `GameProvider`; `RAWG_IO_API_KEY` is optional and only `GET /api/v1/game/search` answers `503` without it. Selecting a result opens a prefilled add modal (manual add opens the same modal empty); the row is created first and a picked poster follows through `PATCH /:id/poster`.
 - `(createdBy, extId)` is unique, so one user cannot add the same RAWG game twice; NULLs stay distinct, so manual duplicates remain possible. A duplicate answers `409`.
 - `released` drives the derived Upcoming chip; the repository derives `year` from it. `plays` is a JSON array, and the `played*` columns are its denormalized last play, written only by `appendPlay` / `clearPlays`.
 - `rating` is a 0–10 score seeded on add from RAWG (community score ×2, else Metacritic ÷10, rounded to one decimal) and editable afterwards; the raw provider values stay in `extra`.

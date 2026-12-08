@@ -33,6 +33,8 @@ export const useGames = defineStore('games', () => {
       const created = await api.games.create(data)
 
       all.value = [...all.value, created]
+
+      return created
     },
 
     async byId(id: string) {

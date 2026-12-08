@@ -5,9 +5,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { api } from '@/shared/api'
-import { ApiError } from '@/shared/api/error'
+import { useGameDraft } from '../model'
 import SearchDialog from '../search-dialog.vue'
-import { makeGame, makeGameSearchItem } from './fixtures'
+import { makeGameSearchItem } from './fixtures'
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }))
 
@@ -25,13 +25,16 @@ const RouterLink = defineComponent({
 
 const user = userEvent.setup()
 
-const renderDialog = () => render(SearchDialog, { global: { plugins: [createPinia()], components: { RouterLink } } })
+let pinia: ReturnType<typeof createPinia>
+
+const renderDialog = () => render(SearchDialog, { global: { plugins: [pinia], components: { RouterLink } } })
 
 const submitSearch = (input: HTMLInputElement) => fireEvent.submit(input.closest('form')!)
 
 describe('game search dialog', () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
+    pinia = createPinia()
+    setActivePinia(pinia)
     vi.clearAllMocks()
   })
 
@@ -44,11 +47,10 @@ describe('game search dialog', () => {
     expect(screen.getByRole('link', { name: 'Add manually' })).toHaveAttribute('href', '/games/add/manual')
   })
 
-  it('searches once and posts the selected result exactly once', async () => {
+  it('searches once and opens the add modal with the selected result', async () => {
     // arrange
     const item = makeGameSearchItem()
-    vi.spyOn(api.games, 'search').mockResolvedValue([item])
-    const create = vi.spyOn(api.games, 'create').mockResolvedValue(makeGame())
+    const search = vi.spyOn(api.games, 'search').mockResolvedValue([item])
     renderDialog()
     const input = screen.getByPlaceholderText('Search RAWG by title...')
 
@@ -57,44 +59,11 @@ describe('game search dialog', () => {
     submitSearch(input)
     await flushPromises()
     await user.click(screen.getByTestId('game-search-3328'))
-    await flushPromises()
 
     // assert
-    expect(api.games.search).toHaveBeenCalledExactlyOnceWith('witcher')
-    expect(create).toHaveBeenCalledExactlyOnceWith({
-      extId: '3328',
-      provider: 'rawg',
-      title: 'The Witcher 3: Wild Hunt',
-      poster: 'https://media.rawg.io/witcher.jpg',
-      year: 2015,
-      released: '2015-05-18',
-      genres: ['Action', 'RPG'],
-      platforms: ['PC'],
-      rating: 9.3,
-      reason: null,
-      tags: null,
-      extra: { rawgRating: 4.66, metacritic: 93, slug: 'the-witcher-3-wild-hunt' },
-    })
-    expect(router.replace).toHaveBeenCalledExactlyOnceWith('/games')
-  })
-
-  it('surfaces a duplicate as already in the library', async () => {
-    // arrange
-    vi.spyOn(api.games, 'search').mockResolvedValue([makeGameSearchItem()])
-    vi.spyOn(api.games, 'create').mockRejectedValue(new ApiError('conflict', 'Already in your library', 409))
-    renderDialog()
-    const input = screen.getByPlaceholderText('Search RAWG by title...')
-
-    // act
-    await user.type(input, 'witcher')
-    submitSearch(input)
-    await flushPromises()
-    await user.click(screen.getByTestId('game-search-3328'))
-    await flushPromises()
-
-    // assert
-    expect(screen.getByRole('alert')).toHaveTextContent('Already in your library')
-    expect(router.replace).not.toHaveBeenCalled()
+    expect(search).toHaveBeenCalledExactlyOnceWith('witcher')
+    expect(useGameDraft().item).toEqual(item)
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/games/add')
   })
 
   it('does not call RAWG for a query shorter than three characters', async () => {
